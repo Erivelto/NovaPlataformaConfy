@@ -10,6 +10,11 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { environment } from '../../environments/environment';
+import {
+  ANEXO_MAX_BYTES,
+  HINT_ANEXO_PDF_LIMITE,
+  MSG_ANEXO_EXCEDE_LIMITE
+} from '../anexo-limites';
 
 export interface ClienteMensagemRef {
   codigo: number;
@@ -77,7 +82,7 @@ export interface ClienteMensagemRef {
                 </button>
               </div>
               <p *ngIf="anexoPdf" class="anexo-nome">{{ anexoPdf.nome }}</p>
-              <p class="anexo-hint">Opcional. Apenas arquivos PDF, até 5 MB.</p>
+              <p class="anexo-hint">Opcional. {{ hintAnexoPdf }}</p>
             </nz-form-control>
           </nz-form-item>
         </div>
@@ -114,7 +119,8 @@ export class MensagemClienteLoteComponent implements OnChanges {
   enviando = false;
   form = { tipoMensagem: 'Email' as 'Email' | 'Whatsapp' | 'Alerta', mensagem: '' };
   anexoPdf: { nome: string; base64: string } | null = null;
-  private readonly anexoPdfMaxBytes = 5 * 1024 * 1024;
+  readonly hintAnexoPdf = HINT_ANEXO_PDF_LIMITE;
+  private readonly anexoPdfMaxBytes = ANEXO_MAX_BYTES;
   readonly tiposMensagem = [
     { value: 'Email' as const, label: 'Email' },
     { value: 'Whatsapp' as const, label: 'Whatsapp' },
@@ -158,7 +164,7 @@ export class MensagemClienteLoteComponent implements OnChanges {
       return;
     }
     if (arquivo.size > this.anexoPdfMaxBytes) {
-      this.message.warning('O anexo PDF não pode exceder 5 MB.');
+      this.message.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 

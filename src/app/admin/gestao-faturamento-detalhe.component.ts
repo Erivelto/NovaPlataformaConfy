@@ -23,6 +23,7 @@ import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { PageTitleComponent } from '../page-title.component';
+import { arquivoExcedeLimiteAnexo, HINT_ANEXO_PDF_LIMITE, MSG_ANEXO_EXCEDE_LIMITE } from '../anexo-limites';
 import { ExportExcelButtonComponent } from '../components/export-excel-button.component';
 import { ExcelExportColumn } from '../services/excel-export.service';
 import { fmtCurrency, fmtDate } from '../utils/excel-export.helpers';
@@ -331,7 +332,7 @@ interface PessoaUploadNotas {
         </ng-container>
         <ng-template #uploadAnexo>
           <p style="margin-bottom:12px;color:rgba(0,0,0,.65)">
-            Anexe o PDF da NF-e <strong>{{ notaAnexo?.numeroNFE }}</strong> (tipo: Notas Fiscal).
+            Anexe o PDF da NF-e <strong>{{ notaAnexo?.numeroNFE }}</strong> (tipo: Notas Fiscal). {{ hintAnexoPdf }}
           </p>
           <div style="margin-bottom:12px">
             <button
@@ -564,6 +565,7 @@ interface PessoaUploadNotas {
 export class GestaoFaturamentoDetalheComponent implements OnInit {
   private readonly api = environment.apiUrl;
   private readonly tipoAnexoNfe = 'Notas Fiscal';
+  readonly hintAnexoPdf = HINT_ANEXO_PDF_LIMITE;
 
   codigoPessoa = 0;
   loadingCliente = true;
@@ -995,6 +997,14 @@ export class GestaoFaturamentoDetalheComponent implements OnInit {
     const ext = (file.name || '').split('.').pop()?.toLowerCase();
     if (ext !== 'pdf') {
       this.message.error('Apenas arquivos PDF são aceitos.');
+      this.fileListAnexo = [];
+      this.selectedFileAnexo = null;
+      this.cdr.markForCheck();
+      return false;
+    }
+    const size = (file as unknown as File).size ?? file.size;
+    if (arquivoExcedeLimiteAnexo(size)) {
+      this.message.warning(MSG_ANEXO_EXCEDE_LIMITE);
       this.fileListAnexo = [];
       this.selectedFileAnexo = null;
       this.cdr.markForCheck();

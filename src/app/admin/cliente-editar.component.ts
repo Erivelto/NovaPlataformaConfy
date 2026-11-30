@@ -35,6 +35,12 @@ import { PageTitleComponent } from '../page-title.component';
 import { ExportExcelButtonComponent } from '../components/export-excel-button.component';
 import { ExcelExportColumn } from '../services/excel-export.service';
 import { fmtCurrency, fmtDate } from '../utils/excel-export.helpers';
+import {
+  ANEXO_MAX_BYTES,
+  arquivoExcedeLimiteAnexo,
+  HINT_ANEXO_PDF_LIMITE,
+  MSG_ANEXO_EXCEDE_LIMITE
+} from '../anexo-limites';
 import { ArquivoService } from '../services/arquivo.service';
 import { EnvioArquivoClienteComponent, ArquivoEnvioRef } from '../components/envio-arquivo-cliente.component';
 import { environment } from '../../environments/environment';
@@ -976,7 +982,7 @@ interface CobrancaAdicionalForm {
             </button>
           </div>
           <p *ngIf="anexoMensagemPdf" class="anexo-nome">{{ anexoMensagemPdf.nome }}</p>
-          <p class="anexo-hint">Opcional. Apenas arquivos PDF, até 5 MB.</p>
+          <p class="anexo-hint">Opcional. {{ hintAnexoPdf }}</p>
         </nz-form-control>
       </nz-form-item>
     </div>
@@ -1288,7 +1294,8 @@ export class ClienteEditarComponent implements OnInit {
   enviandoMensagemCliente = false;
   mensagemClienteForm = { tipoMensagem: 'Email' as 'Email' | 'Whatsapp' | 'Alerta', mensagem: '' };
   anexoMensagemPdf: { nome: string; base64: string } | null = null;
-  private readonly anexoMensagemPdfMaxBytes = 5 * 1024 * 1024;
+  readonly hintAnexoPdf = HINT_ANEXO_PDF_LIMITE;
+  private readonly anexoMensagemPdfMaxBytes = ANEXO_MAX_BYTES;
   readonly tiposMensagemCliente = [
     { value: 'Email' as const, label: 'Email' },
     { value: 'Whatsapp' as const, label: 'Whatsapp' },
@@ -1860,7 +1867,7 @@ export class ClienteEditarComponent implements OnInit {
       return;
     }
     if (arquivo.size > this.anexoMensagemPdfMaxBytes) {
-      this.message.warning('O anexo PDF não pode exceder 5 MB.');
+      this.message.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 
@@ -2408,6 +2415,14 @@ export class ClienteEditarComponent implements OnInit {
       this.cdr.markForCheck();
       return false;
     }
+    const size = (file as unknown as File).size ?? file.size;
+    if (arquivoExcedeLimiteAnexo(size)) {
+      this.message.warning(MSG_ANEXO_EXCEDE_LIMITE);
+      this.fileList = [];
+      this.selectedFile = null;
+      this.cdr.markForCheck();
+      return false;
+    }
     this.selectedFile = file as any;
     this.fileList = [file];
     this.cdr.markForCheck();
@@ -2732,8 +2747,8 @@ export class ClienteEditarComponent implements OnInit {
       this.message.warning('Selecione um arquivo .pfx ou .p12.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      this.message.warning('O arquivo excede 5 MB.');
+    if (arquivoExcedeLimiteAnexo(file.size)) {
+      this.message.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
     this.certPfxFile = file;

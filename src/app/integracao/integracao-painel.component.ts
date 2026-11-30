@@ -18,6 +18,7 @@ import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { environment } from '../../environments/environment';
+import { arquivoExcedeLimiteAnexo, MSG_ANEXO_EXCEDE_LIMITE } from '../anexo-limites';
 
 interface DocumentoDto {
   id: number;
@@ -579,8 +580,8 @@ export class IntegracaoPainelComponent implements OnInit {
       this.msg.warning('Envie PDF ou imagem (JPG, PNG, GIF, WEBP).');
       return;
     }
-    if (arquivo.size > 10 * 1024 * 1024) {
-      this.msg.warning('O arquivo excede 10 MB.');
+    if (arquivoExcedeLimiteAnexo(arquivo.size)) {
+      this.msg.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 
@@ -628,8 +629,8 @@ export class IntegracaoPainelComponent implements OnInit {
       this.msg.warning('Envie o contrato assinado em PDF.');
       return;
     }
-    if (arquivo.size > 10 * 1024 * 1024) {
-      this.msg.warning('O arquivo excede 10 MB.');
+    if (arquivoExcedeLimiteAnexo(arquivo.size)) {
+      this.msg.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 
@@ -648,8 +649,8 @@ export class IntegracaoPainelComponent implements OnInit {
       this.msg.warning('Envie o documento assinado em PDF.');
       return;
     }
-    if (arquivo.size > 10 * 1024 * 1024) {
-      this.msg.warning('O arquivo excede 10 MB.');
+    if (arquivoExcedeLimiteAnexo(arquivo.size)) {
+      this.msg.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 

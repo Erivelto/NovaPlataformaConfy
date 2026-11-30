@@ -22,6 +22,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { PageTitleComponent } from '../page-title.component';
+import { arquivoExcedeLimiteAnexo, MSG_ANEXO_EXCEDE_LIMITE } from '../anexo-limites';
 import { LoginService } from '../services/login.service';
 import { environment } from '../../environments/environment';
 
@@ -699,8 +700,8 @@ export class NovosClientesDetalheComponent implements OnInit {
       this.msg.warning('A minuta deve ser um arquivo PDF.');
       return;
     }
-    if (arquivo.size > 10 * 1024 * 1024) {
-      this.msg.warning('O arquivo excede 10 MB.');
+    if (arquivoExcedeLimiteAnexo(arquivo.size)) {
+      this.msg.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 
@@ -732,8 +733,8 @@ export class NovosClientesDetalheComponent implements OnInit {
       this.msg.warning('A minuta deve ser um arquivo PDF.');
       return;
     }
-    if (arquivo.size > 10 * 1024 * 1024) {
-      this.msg.warning('O arquivo excede 10 MB.');
+    if (arquivoExcedeLimiteAnexo(arquivo.size)) {
+      this.msg.warning(MSG_ANEXO_EXCEDE_LIMITE);
       return;
     }
 
