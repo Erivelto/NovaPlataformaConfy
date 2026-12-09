@@ -387,7 +387,9 @@ export class ReceitaImpostoComponent implements OnInit {
     ).pipe(timeout(10000)).subscribe({
       next: (res) => {
         const raw = Array.isArray(res) ? res : (res ? [res] : []);
-        this.listaDas = raw.map(item => this.mapDas(item)).filter(i => i.codigo > 0);
+        this.listaDas = raw
+          .map(item => this.mapDas(item))
+          .filter(i => i.codigo > 0 && this.dasDisponivelParaCliente(i));
         this.pageIndex[abaId] = 1;
         this.carregando.delete(abaId);
         this.cdr.markForCheck();
@@ -432,6 +434,11 @@ export class ReceitaImpostoComponent implements OnInit {
       return;
     }
     this.arquivoService.abrir(item.codigoPessoa, item.arquivo, this.nomeArquivoDebito(item, aba));
+  }
+
+  /** DAS visível na área do cliente: mês corrente já filtrado na API, apenas status Enviado. */
+  private dasDisponivelParaCliente(item: DasItem): boolean {
+    return (item.status || '').trim().toLowerCase() === 'enviado';
   }
 
   statusDasItem(item: DasItem): string {

@@ -283,12 +283,30 @@ export class DashboardComponent implements OnInit {
       { headers: this.headers }
     ).subscribe({
       next: (res) => {
-        const lista = (Array.isArray(res) ? res : [res]).filter(Boolean) as DasItem[];
+        const lista = (Array.isArray(res) ? res : [res])
+          .filter(Boolean)
+          .map(item => this.normalizarDas(item))
+          .filter(item => this.dasEnviadoParaCliente(item));
         this.temDasPendente = lista.some(item => this.temDasPendenteParaAlerta(item));
         this.cdr.markForCheck();
       },
       error: () => {}
     });
+  }
+
+  private dasEnviadoParaCliente(item: DasItem): boolean {
+    return (item.status || '').trim().toLowerCase() === 'enviado';
+  }
+
+  private normalizarDas(raw: DasItem | Record<string, unknown>): DasItem {
+    const r = raw as Record<string, unknown>;
+    return {
+      nomeArquivo: String(r['nomeArquivo'] ?? r['NomeArquivo'] ?? ''),
+      periodo: String(r['periodo'] ?? r['Periodo'] ?? ''),
+      valorTributado: String(r['valorTributado'] ?? r['ValorTributado'] ?? ''),
+      valorTributo: String(r['valorTributo'] ?? r['ValorTributo'] ?? ''),
+      status: String(r['status'] ?? r['Status'] ?? ''),
+    };
   }
 
   private temDasPendenteParaAlerta(item: DasItem): boolean {
