@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -243,6 +244,7 @@ export class GestaoProLaboreComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
+    private router: Router,
     private cdr: ChangeDetectorRef,
     private message: NzMessageService
   ) {}
@@ -357,7 +359,7 @@ export class GestaoProLaboreComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  detalhes(_c: Pessoa): void {
-    this.message.info('Detalhe de pró-labore em desenvolvimento.');
+  detalhes(c: Pessoa): void {
+    this.router.navigate(['/administrativo/gestao-pro-labore/detalhe', c.codigo]);
   }
 }
