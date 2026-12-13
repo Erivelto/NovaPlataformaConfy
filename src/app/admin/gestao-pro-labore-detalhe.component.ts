@@ -357,22 +357,23 @@ export class GestaoProLaboreDetalheComponent implements OnInit {
       });
   }
 
+  /** 13 meses: mesmo mês do PA no ano anterior até o mês do período de apuração (ex.: 11/2026 → 11/2025…11/2026). */
   private montarCamposFolha(): void {
-    const fim = new Date(this.anoApuracao, this.mesApuracao - 1, 1);
-    const inicio = new Date(fim);
-    inicio.setMonth(inicio.getMonth() - 12);
+    let mes = this.mesApuracao;
+    let ano = this.anoApuracao - 1;
     const campos: FolhaMesCampo[] = [];
     for (let i = 0; i < 13; i++) {
-      const d = new Date(inicio);
-      d.setMonth(inicio.getMonth() + i);
-      const mes = d.getMonth() + 1;
-      const ano = d.getFullYear();
       campos.push({
         mes,
         ano,
         label: this.labelPeriodo(mes, ano),
         valorTexto: this.formatBrlInput(0)
       });
+      mes += 1;
+      if (mes > 12) {
+        mes = 1;
+        ano += 1;
+      }
     }
     this.camposFolha = campos;
   }
