@@ -53,6 +53,9 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
             <li nz-menu-item (click)="go('/administrativo/gestao-faturamento')" [nzSelected]="isActive('/administrativo/gestao-faturamento')">
               <span nz-icon nzType="bar-chart"></span> Gestão Faturamento
             </li>
+            <li nz-menu-item (click)="go('/administrativo/gestao-pro-labore')" [nzSelected]="isActive('/administrativo/gestao-pro-labore')">
+              <span nz-icon nzType="account-book"></span> Gestão Pró-labore
+            </li>
             <li nz-menu-item (click)="go('/administrativo/devedores')" [nzSelected]="isActive('/administrativo/devedores')">
               <span nz-icon nzType="dollar"></span> Clientes Devedores Mês Atual
             </li>

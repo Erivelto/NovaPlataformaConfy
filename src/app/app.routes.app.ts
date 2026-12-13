@@ -56,6 +56,7 @@ export const appRoutes: Routes = [
 			{ path: 'gestao-debitos', loadComponent: () => import('./admin/gestao-debitos.component').then(m => m.GestaoDebitosComponent) },
 			{ path: 'gestao-faturamento/detalhe/:id', loadComponent: () => import('./admin/gestao-faturamento-detalhe.component').then(m => m.GestaoFaturamentoDetalheComponent) },
 			{ path: 'gestao-faturamento', loadComponent: () => import('./admin/gestao-faturamento.component').then(m => m.GestaoFaturamentoComponent) },
+			{ path: 'gestao-pro-labore', loadComponent: () => import('./admin/gestao-pro-labore.component').then(m => m.GestaoProLaboreComponent) },
 			{ path: 'cliente/:id/editar', loadComponent: () => import('./admin/cliente-editar.component').then(m => m.ClienteEditarComponent) },
 			{ path: 'cliente/:id/detalhes', loadComponent: () => import('./admin/cliente-editar.component').then(m => m.ClienteEditarComponent) },
 			{ path: 'cliente/:id/faturamento', loadComponent: () => import('./admin/cliente-faturamento.component').then(m => m.ClienteFaturamentoComponent) },
