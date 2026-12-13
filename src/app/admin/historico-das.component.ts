@@ -284,7 +284,7 @@ interface Relatorio {
               <td><span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span></td>
               <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
               <td *ngIf="permitirManual" nzAlign="center">
-                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r)">
+                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
                   <i nz-icon nzType="file-add"></i> DAS manual
                 </button>
               </td>
@@ -344,7 +344,7 @@ interface Relatorio {
                 <span *ngIf="!r.nomeArquivo" class="muted">—</span>
               </td>
               <td *ngIf="permitirManual" nzAlign="center">
-                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r)">
+                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
                   <i nz-icon nzType="file-add"></i> DAS manual
                 </button>
               </td>
@@ -381,7 +381,7 @@ interface Relatorio {
             <th nzWidth="95px" nzAlign="right">Val. Tributo</th>
             <th nzWidth="95px" nzAlign="right">Tributo Anterior</th>
             <th nzWidth="160px">Mensagem</th>
-            <th nzWidth="150px" nzAlign="center">Ação</th>
+            <th nzWidth="220px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
             <tr *ngFor="let r of rows">
@@ -400,11 +400,13 @@ interface Relatorio {
               <td nzAlign="right" class="mono">{{ r.tributoAnterior | dasValor }}</td>
               <td><span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span></td>
               <td nzAlign="center" class="acoes-cell">
+                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, true)">
+                  <i nz-icon nzType="edit"></i> DAS manual
+                </button>
                 <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirArquivo(r)">Baixar</button>
                 <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirEnvioDas(r)">
                   <i nz-icon nzType="send"></i> Enviar
                 </button>
-                <span *ngIf="!r.nomeArquivo" class="muted">—</span>
               </td>
             </tr>
             <tr *ngIf="!rows.length"><td colspan="10" class="empty-row">Nenhum registro.</td></tr>
@@ -420,7 +422,7 @@ interface Relatorio {
 
       <nz-modal
         [(nzVisible)]="manualDasVisible"
-        nzTitle="DAS manual — concluir para envio"
+        [nzTitle]="manualDasCorrecao ? 'DAS manual — corrigir valores' : 'DAS manual — concluir para envio'"
         [nzWidth]="520"
         [nzOkLoading]="manualDasSalvando"
         nzOkText="Salvar e concluir"
@@ -432,7 +434,8 @@ interface Relatorio {
             <span class="muted"> · Cód. {{ manualDasItem.codigoPessoa }}</span>
             <span *ngIf="manualDasItem.periodo"> · Período {{ manualDasItem.periodo }}</span>
           </p>
-          <p class="manual-hint muted">O DAS será gravado com status <strong>Concluido</strong> e aparecerá em «DAS Aguardando Envio».</p>
+          <p class="manual-hint muted" *ngIf="!manualDasCorrecao">O DAS será gravado com status <strong>Concluido</strong> e aparecerá em «DAS Aguardando Envio».</p>
+          <p class="manual-hint muted" *ngIf="manualDasCorrecao">Atualiza valores e/ou o PDF; o status permanece <strong>Concluido</strong> (aguardando envio).</p>
           <nz-form-item>
             <nz-form-label nzRequired>Valor tributado (R$)</nz-form-label>
             <nz-form-control>
@@ -559,6 +562,7 @@ export class HistoricoDasComponent implements OnInit {
   manualDasVisible = false;
   manualDasSalvando = false;
   manualDasItem: DasItem | null = null;
+  manualDasCorrecao = false;
   manualValorTributado = '';
   manualValorTributo = '';
   manualArquivoRaw: File | null = null;
@@ -908,8 +912,9 @@ export class HistoricoDasComponent implements OnInit {
     };
   }
 
-  abrirDasManual(item: DasItem): void {
+  abrirDasManual(item: DasItem, correcao = false): void {
     this.manualDasItem = item;
+    this.manualDasCorrecao = correcao;
     this.manualValorTributado = item.valorTributado && item.valorTributado !== '0' ? item.valorTributado : '';
     this.manualValorTributo = item.valorTributo && item.valorTributo !== '0' && item.valorTributo !== '0,00' ? item.valorTributo : '';
     this.manualArquivoRaw = null;
@@ -927,6 +932,7 @@ export class HistoricoDasComponent implements OnInit {
   fecharDasManual(): void {
     this.manualDasVisible = false;
     this.manualDasItem = null;
+    this.manualDasCorrecao = false;
     this.manualArquivoRaw = null;
     this.manualArquivoNome = '';
     this.cdr.markForCheck();
@@ -981,7 +987,7 @@ export class HistoricoDasComponent implements OnInit {
         periodo,
         valorTributado,
         valorTributo,
-        mensagem: 'DAS incluído manualmente',
+        mensagem: this.manualDasCorrecao ? 'DAS corrigido manualmente' : 'DAS incluído manualmente',
         data: item.dataRef || agora.toISOString(),
         excluido: false,
         status: 'Concluido',
@@ -996,7 +1002,9 @@ export class HistoricoDasComponent implements OnInit {
             this.cdr.markForCheck();
             return;
           }
-          this.message.success('DAS concluído. Confira em «DAS Aguardando Envio».');
+          this.message.success(this.manualDasCorrecao
+            ? 'DAS atualizado com sucesso.'
+            : 'DAS concluído. Confira em «DAS Aguardando Envio».');
           this.fecharDasManual();
           this.carregar();
         });
