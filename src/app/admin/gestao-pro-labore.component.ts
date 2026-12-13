@@ -177,7 +177,7 @@ interface DadosEmissaoNota {
                   nz-tooltip
                   nzTooltipTitle="Pró-labore"
                   (click)="detalhes(c)">
-                  <i nz-icon nzType="account-book"></i>
+                  <i class="fas fa-user-tie" aria-hidden="true"></i>
                 </button>
               </td>
             </tr>

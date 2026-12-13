@@ -54,7 +54,7 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
               <span nz-icon nzType="bar-chart"></span> Gestão Faturamento
             </li>
             <li nz-menu-item (click)="go('/administrativo/gestao-pro-labore')" [nzSelected]="isActive('/administrativo/gestao-pro-labore')">
-              <span nz-icon nzType="account-book"></span> Gestão Pró-labore
+              <i class="fas fa-user-tie sidebar-fa-icon" aria-hidden="true"></i> Gestão Pró-labore
             </li>
             <li nz-menu-item (click)="go('/administrativo/devedores')" [nzSelected]="isActive('/administrativo/devedores')">
               <span nz-icon nzType="dollar"></span> Clientes Devedores Mês Atual
@@ -87,7 +87,8 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
     `.admin-badge{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:8px;background:linear-gradient(135deg,rgba(250,173,20,.15),rgba(250,173,20,.05));border:1px solid rgba(250,173,20,.3);color:#d48806;font-weight:700;font-size:.82rem}`,
     `.admin-badge .anticon{color:#faad14;font-size:16px;flex-shrink:0}`,
     `.collapsed-badge{justify-content:center;padding:8px}`,
-    `.sidebar-menu .ant-menu-item,.sidebar-menu .ant-menu-submenu-title{border-radius:8px;margin:2px 0;transition:all .15s ease}`
+    `.sidebar-menu .ant-menu-item,.sidebar-menu .ant-menu-submenu-title{border-radius:8px;margin:2px 0;transition:all .15s ease}`,
+    `.sidebar-fa-icon{width:14px;margin-right:10px;font-size:14px;display:inline-block;text-align:center;vertical-align:-0.125em}`
   ]
 })
 export class AdminSidebarComponent {
