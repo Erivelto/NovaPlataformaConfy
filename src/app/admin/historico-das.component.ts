@@ -261,35 +261,46 @@ interface Relatorio {
         <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
           [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
           <thead><tr>
+            <th nzWidth="44px" nzAlign="center" nz-tooltip nzTooltipTitle="Prefeitura e mensagem"></th>
             <th nzWidth="70px">Código</th>
-            <th nzWidth="145px">CNPJ</th>
+            <th nzWidth="132px">CNPJ</th>
             <th>Razão Social</th>
-            <th nzWidth="115px">Prefeitura</th>
-            <th nzWidth="100px">Período</th>
-            <th nzWidth="105px" nzAlign="right">Val. Tributado</th>
-            <th nzWidth="95px" nzAlign="right">Val. Tributo</th>
-            <th nzWidth="180px">Mensagem</th>
-            <th nzWidth="115px" nzAlign="center">Status</th>
-            <th *ngIf="permitirManual" nzWidth="120px" nzAlign="center">Ação</th>
+            <th nzWidth="88px">Período</th>
+            <th nzWidth="100px" nzAlign="right">Val. Tributado</th>
+            <th nzWidth="92px" nzAlign="right">Val. Tributo</th>
+            <th nzWidth="108px" nzAlign="center">Status</th>
+            <th *ngIf="permitirManual" nzWidth="118px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
-            <tr *ngFor="let r of rows" [class.row-erro]="erro">
-              <td class="mono">{{ r.codigoPessoa }}</td>
-              <td class="mono">{{ r.documento | cnpj }}</td>
-              <td class="razao-cell">{{ r.razao }}</td>
-              <td>{{ r.prefeitura || '—' }}</td>
-              <td class="mono">{{ r.periodo | dasValor }}</td>
-              <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
-              <td nzAlign="right" class="mono val-tributo">{{ r.valorTributo | dasValor }}</td>
-              <td><span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span></td>
-              <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
-              <td *ngIf="permitirManual" nzAlign="center">
-                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
-                  <i nz-icon nzType="file-add"></i> DAS manual
-                </button>
-              </td>
-            </tr>
-            <tr *ngIf="!rows.length"><td [attr.colspan]="permitirManual ? 10 : 9" class="empty-row">Nenhum registro.</td></tr>
+            <ng-container *ngFor="let r of rows">
+              <tr [class.row-erro]="erro" [class.row-detalhe-aberta]="detalheDasExpandido.has(r.codigo)">
+                <td nzAlign="center" class="cell-detalhe">
+                  <button type="button" class="btn-detalhe" nz-tooltip nzTooltipTitle="Ver prefeitura e mensagem"
+                    (click)="toggleDetalheDas(r.codigo, $event)">
+                    <i nz-icon [nzType]="detalheDasExpandido.has(r.codigo) ? 'up' : 'info-circle'"
+                      [class.icon-detalhe-ativo]="temDetalheDas(r)"></i>
+                  </button>
+                </td>
+                <td class="mono">{{ r.codigoPessoa }}</td>
+                <td class="mono">{{ r.documento | cnpj }}</td>
+                <td class="razao-cell" nz-tooltip [nzTooltipTitle]="r.razao">{{ r.razao }}</td>
+                <td class="mono">{{ r.periodo | dasValor }}</td>
+                <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
+                <td nzAlign="right" class="mono val-tributo">{{ r.valorTributo | dasValor }}</td>
+                <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
+                <td *ngIf="permitirManual" nzAlign="center">
+                  <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
+                    <i nz-icon nzType="file-add"></i> DAS manual
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="detalheDasExpandido.has(r.codigo)" class="das-detalhe-row">
+                <td [attr.colspan]="permitirManual ? 9 : 8">
+                  <ng-container *ngTemplateOutlet="painelDetalheDas; context: { $implicit: r }"></ng-container>
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="!rows.length"><td [attr.colspan]="permitirManual ? 9 : 8" class="empty-row">Nenhum registro.</td></tr>
           </tbody>
         </nz-table>
       </ng-template>
@@ -300,56 +311,61 @@ interface Relatorio {
         <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
           [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
           <thead><tr>
+            <th nzWidth="44px" nzAlign="center"></th>
             <th nzWidth="70px">Código</th>
-            <th *ngIf="!comTributoAnterior" nzWidth="145px">CNPJ</th>
+            <th *ngIf="!comTributoAnterior" nzWidth="132px">CNPJ</th>
             <th>Razão Social</th>
-            <th nzWidth="115px">Prefeitura</th>
-            <th nzWidth="100px">Período</th>
-            <th nzWidth="105px" nzAlign="right">Val. Tributado</th>
-            <th nzWidth="95px" nzAlign="right">Val. Tributo</th>
-            <th *ngIf="comTributoAnterior" nzWidth="95px" nzAlign="right">Tributo Anterior</th>
-            <th nzWidth="160px">Mensagem</th>
-            <th nzWidth="105px" nzAlign="center">Status</th>
-            <th nzWidth="80px" nzAlign="center">DAS</th>
-            <th *ngIf="permitirManual" nzWidth="120px" nzAlign="center">Ação</th>
+            <th nzWidth="88px">Período</th>
+            <th nzWidth="100px" nzAlign="right">Val. Tributado</th>
+            <th nzWidth="92px" nzAlign="right">Val. Tributo</th>
+            <th *ngIf="comTributoAnterior" nzWidth="92px" nzAlign="right">Trib. ant.</th>
+            <th nzWidth="100px" nzAlign="center">Status</th>
+            <th nzWidth="72px" nzAlign="center">DAS</th>
+            <th *ngIf="permitirManual" nzWidth="118px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
-            <tr *ngFor="let r of rows"
-              [class.row-erro]="erro || r.status === 'Não concluido'"
-              [class.row-erro-robo]="marcarErroRobo && r.erroConsultaRobo"
-              [nz-tooltip]="marcarErroRobo && r.erroConsultaRobo ? tooltipErroRobo(r) : null">
-              <td class="mono">{{ r.codigoPessoa }}</td>
-              <td *ngIf="!comTributoAnterior" class="mono">{{ r.documento | cnpj }}</td>
-              <td class="razao-cell">{{ r.razao }}</td>
-              <td>{{ r.prefeitura || '—' }}</td>
-              <td class="mono">{{ r.periodo | dasValor }}</td>
-              <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
-              <td nzAlign="right" class="mono val-tributo" [ngClass]="classeAlertaTributo(r)">{{ r.valorTributo | dasValor }}</td>
-              <td *ngIf="comTributoAnterior" nzAlign="right" class="mono">{{ r.tributoAnterior | dasValor }}</td>
-              <td>
-                <ng-container *ngIf="marcarErroRobo && r.erroConsultaRobo; else msgPadrao">
-                  <span class="erro-robo-msg">Erro consulta robô - acessar prefeitura manualmente</span>
-                  <span *ngIf="r.mensagem" class="msg-cell muted">{{ r.mensagem }}</span>
-                </ng-container>
-                <ng-template #msgPadrao>
-                  <span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span>
-                </ng-template>
-              </td>
-              <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
-              <td nzAlign="center">
-                <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small"
-                  nz-tooltip nzTooltipTitle="Baixar arquivo DAS" (click)="abrirArquivo(r)">
-                  Baixar
-                </button>
-                <span *ngIf="!r.nomeArquivo" class="muted">—</span>
-              </td>
-              <td *ngIf="permitirManual" nzAlign="center">
-                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
-                  <i nz-icon nzType="file-add"></i> DAS manual
-                </button>
-              </td>
-            </tr>
-            <tr *ngIf="!rows.length"><td [attr.colspan]="permitirManual ? 11 : (comTributoAnterior ? 11 : 10)" class="empty-row">Nenhum registro.</td></tr>
+            <ng-container *ngFor="let r of rows">
+              <tr
+                [class.row-erro]="erro || r.status === 'Não concluido'"
+                [class.row-erro-robo]="marcarErroRobo && r.erroConsultaRobo"
+                [class.row-detalhe-aberta]="detalheDasExpandido.has(r.codigo)">
+                <td nzAlign="center" class="cell-detalhe">
+                  <button type="button" class="btn-detalhe" nz-tooltip
+                    [nzTooltipTitle]="marcarErroRobo && r.erroConsultaRobo ? tooltipErroRobo(r) : 'Ver prefeitura e mensagem'"
+                    (click)="toggleDetalheDas(r.codigo, $event)">
+                    <i nz-icon [nzType]="detalheDasExpandido.has(r.codigo) ? 'up' : 'info-circle'"
+                      [class.icon-detalhe-ativo]="temDetalheDas(r)"
+                      [class.icon-detalhe-alerta]="marcarErroRobo && r.erroConsultaRobo"></i>
+                  </button>
+                </td>
+                <td class="mono">{{ r.codigoPessoa }}</td>
+                <td *ngIf="!comTributoAnterior" class="mono">{{ r.documento | cnpj }}</td>
+                <td class="razao-cell" nz-tooltip [nzTooltipTitle]="r.razao">{{ r.razao }}</td>
+                <td class="mono">{{ r.periodo | dasValor }}</td>
+                <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
+                <td nzAlign="right" class="mono val-tributo" [ngClass]="classeAlertaTributo(r)">{{ r.valorTributo | dasValor }}</td>
+                <td *ngIf="comTributoAnterior" nzAlign="right" class="mono">{{ r.tributoAnterior | dasValor }}</td>
+                <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
+                <td nzAlign="center">
+                  <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small"
+                    nz-tooltip nzTooltipTitle="Baixar arquivo DAS" (click)="abrirArquivo(r)">
+                    Baixar
+                  </button>
+                  <span *ngIf="!r.nomeArquivo" class="muted">—</span>
+                </td>
+                <td *ngIf="permitirManual" nzAlign="center">
+                  <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, false)">
+                    <i nz-icon nzType="file-add"></i> DAS manual
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="detalheDasExpandido.has(r.codigo)" class="das-detalhe-row">
+                <td [attr.colspan]="colspanTabelaFat(comTributoAnterior, permitirManual)">
+                  <ng-container *ngTemplateOutlet="painelDetalheDas; context: { $implicit: r, marcarErroRobo: marcarErroRobo }"></ng-container>
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="!rows.length"><td [attr.colspan]="colspanTabelaFat(comTributoAnterior, permitirManual)" class="empty-row">Nenhum registro.</td></tr>
           </tbody>
         </nz-table>
       </ng-template>
@@ -373,45 +389,73 @@ interface Relatorio {
                 [nzIndeterminate]="algunsAguardandoSelecionados(rows)"
                 (nzCheckedChange)="alternarTodosAguardando(rows, $event)"></label>
             </th>
+            <th nzWidth="44px" nzAlign="center"></th>
             <th nzWidth="70px">Código</th>
             <th>Razão Social</th>
-            <th nzWidth="115px">Prefeitura</th>
-            <th nzWidth="100px">Período</th>
-            <th nzWidth="105px" nzAlign="right">Val. Tributado</th>
-            <th nzWidth="95px" nzAlign="right">Val. Tributo</th>
-            <th nzWidth="95px" nzAlign="right">Tributo Anterior</th>
-            <th nzWidth="160px">Mensagem</th>
+            <th nzWidth="88px">Período</th>
+            <th nzWidth="100px" nzAlign="right">Val. Tributado</th>
+            <th nzWidth="92px" nzAlign="right">Val. Tributo</th>
+            <th nzWidth="92px" nzAlign="right">Trib. ant.</th>
             <th nzWidth="220px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
-            <tr *ngFor="let r of rows">
-              <td nzAlign="center">
-                <label nz-checkbox
-                  [nzDisabled]="!r.nomeArquivo"
-                  [nzChecked]="selecionadosAguardando.has(r.codigo)"
-                  (nzCheckedChange)="alternarSelecaoAguardando(r.codigo, $event)"></label>
-              </td>
-              <td class="mono">{{ r.codigoPessoa }}</td>
-              <td class="razao-cell">{{ r.razao }}</td>
-              <td>{{ r.prefeitura || '—' }}</td>
-              <td class="mono">{{ r.periodo | dasValor }}</td>
-              <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
-              <td nzAlign="right" class="mono val-tributo" [ngClass]="classeAlertaTributo(r)">{{ r.valorTributo | dasValor }}</td>
-              <td nzAlign="right" class="mono">{{ r.tributoAnterior | dasValor }}</td>
-              <td><span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span></td>
-              <td nzAlign="center" class="acoes-cell">
-                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, true)">
-                  <i nz-icon nzType="edit"></i> DAS manual
-                </button>
-                <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirArquivo(r)">Baixar</button>
-                <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirEnvioDas(r)">
-                  <i nz-icon nzType="send"></i> Enviar
-                </button>
-              </td>
-            </tr>
-            <tr *ngIf="!rows.length"><td colspan="10" class="empty-row">Nenhum registro.</td></tr>
+            <ng-container *ngFor="let r of rows">
+              <tr [class.row-detalhe-aberta]="detalheDasExpandido.has(r.codigo)">
+                <td nzAlign="center">
+                  <label nz-checkbox
+                    [nzDisabled]="!r.nomeArquivo"
+                    [nzChecked]="selecionadosAguardando.has(r.codigo)"
+                    (nzCheckedChange)="alternarSelecaoAguardando(r.codigo, $event)"></label>
+                </td>
+                <td nzAlign="center" class="cell-detalhe">
+                  <button type="button" class="btn-detalhe" nz-tooltip nzTooltipTitle="Ver prefeitura e mensagem"
+                    (click)="toggleDetalheDas(r.codigo, $event)">
+                    <i nz-icon [nzType]="detalheDasExpandido.has(r.codigo) ? 'up' : 'info-circle'"
+                      [class.icon-detalhe-ativo]="temDetalheDas(r)"></i>
+                  </button>
+                </td>
+                <td class="mono">{{ r.codigoPessoa }}</td>
+                <td class="razao-cell" nz-tooltip [nzTooltipTitle]="r.razao">{{ r.razao }}</td>
+                <td class="mono">{{ r.periodo | dasValor }}</td>
+                <td nzAlign="right" class="mono">{{ r.valorTributado | dasValor }}</td>
+                <td nzAlign="right" class="mono val-tributo" [ngClass]="classeAlertaTributo(r)">{{ r.valorTributo | dasValor }}</td>
+                <td nzAlign="right" class="mono">{{ r.tributoAnterior | dasValor }}</td>
+                <td nzAlign="center" class="acoes-cell">
+                  <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r, true)">
+                    <i nz-icon nzType="edit"></i> DAS manual
+                  </button>
+                  <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirArquivo(r)">Baixar</button>
+                  <button *ngIf="r.nomeArquivo" nz-button nzType="link" nzSize="small" (click)="abrirEnvioDas(r)">
+                    <i nz-icon nzType="send"></i> Enviar
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="detalheDasExpandido.has(r.codigo)" class="das-detalhe-row">
+                <td colspan="9">
+                  <ng-container *ngTemplateOutlet="painelDetalheDas; context: { $implicit: r }"></ng-container>
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="!rows.length"><td colspan="9" class="empty-row">Nenhum registro.</td></tr>
           </tbody>
         </nz-table>
+      </ng-template>
+
+      <ng-template #painelDetalheDas let-r let-marcarErroRobo="marcarErroRobo">
+        <div class="das-detalhe-panel">
+          <div class="das-detalhe-linha">
+            <span class="das-detalhe-label">Prefeitura</span>
+            <span>{{ r.prefeitura?.trim() || '—' }}</span>
+          </div>
+          <div class="das-detalhe-linha">
+            <span class="das-detalhe-label">Mensagem</span>
+            <span class="das-detalhe-texto">{{ r.mensagem?.trim() || '—' }}</span>
+          </div>
+          <div *ngIf="marcarErroRobo && r.erroConsultaRobo" class="das-detalhe-linha das-detalhe-alerta">
+            <span class="das-detalhe-label">Consulta robô</span>
+            <span>{{ tooltipErroRobo(r) }}</span>
+          </div>
+        </div>
       </ng-template>
 
       <app-envio-arquivo-cliente
@@ -530,11 +574,35 @@ interface Relatorio {
 
     /* ---- Tables ---- */
     .sec-table { margin: 0; }
-    .sec-table :deep(th) { background: #f5f7fa !important; font-size: .8rem; white-space: nowrap; }
-    .sec-table :deep(td) { font-size: .82rem; }
+    .sec-table :deep(.ant-table-content) { overflow-x: auto; }
+    .sec-table :deep(th) { background: #f5f7fa !important; font-size: .78rem; white-space: nowrap; padding: 8px 10px !important; }
+    .sec-table :deep(td) { font-size: .82rem; padding: 7px 10px !important; vertical-align: middle; }
+    .sec-table :deep(.ant-table-tbody > tr:hover > td) { background: #f9fbff; }
 
-    .razao-cell { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .msg-cell   { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; }
+    .razao-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 1200px) { .razao-cell { max-width: 320px; } }
+
+    .cell-detalhe { padding: 0 4px !important; }
+    .btn-detalhe {
+      border: none; background: transparent; cursor: pointer; padding: 2px 6px;
+      color: rgba(0,0,0,.35); line-height: 1; border-radius: 4px;
+    }
+    .btn-detalhe:hover { color: #1890ff; background: rgba(24,144,255,.08); }
+    .icon-detalhe-ativo { color: #1890ff; }
+    .icon-detalhe-alerta { color: #fa8c16; }
+    .row-detalhe-aberta > td { border-bottom-color: transparent !important; }
+    .das-detalhe-row > td { padding: 0 10px 10px !important; background: #f7f9fc !important; border-top: none !important; }
+    .das-detalhe-panel {
+      display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+      border: 1px dashed #d9e5f5; border-radius: 6px; background: #fff;
+    }
+    .das-detalhe-linha { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .das-detalhe-label {
+      flex: 0 0 92px; font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .02em; color: rgba(0,0,0,.45);
+    }
+    .das-detalhe-texto { flex: 1; min-width: 200px; white-space: pre-wrap; word-break: break-word; color: rgba(0,0,0,.75); font-size: .8rem; }
+    .das-detalhe-alerta { color: #ad6800; font-size: .8rem; }
     .mono  { font-family: 'SFMono-Regular', Consolas, monospace; font-size: .8rem; }
     .muted { color: rgba(0,0,0,.35); }
     .val-tributo { font-weight: 600; }
@@ -558,6 +626,7 @@ export class HistoricoDasComponent implements OnInit {
   envioVisible = false;
   envioItens: ArquivoEnvioRef[] = [];
   selecionadosAguardando = new Set<number>();
+  detalheDasExpandido = new Set<number>();
 
   manualDasVisible = false;
   manualDasSalvando = false;
@@ -1053,6 +1122,21 @@ export class HistoricoDasComponent implements OnInit {
   private formatPeriodoMesAtual(data: Date): string {
     const mes = String(data.getMonth() + 1).padStart(2, '0');
     return `${mes}/${data.getFullYear()}`;
+  }
+
+  colspanTabelaFat(_comTributoAnterior?: boolean, permitirManual?: boolean): number {
+    return permitirManual ? 10 : 9;
+  }
+
+  toggleDetalheDas(codigo: number, ev?: Event): void {
+    ev?.stopPropagation();
+    if (this.detalheDasExpandido.has(codigo)) this.detalheDasExpandido.delete(codigo);
+    else this.detalheDasExpandido.add(codigo);
+    this.cdr.markForCheck();
+  }
+
+  temDetalheDas(r: DasItem): boolean {
+    return !!(r.prefeitura?.trim() || r.mensagem?.trim() || r.erroConsultaRobo);
   }
 
   abrirArquivo(d: DasItem) {
