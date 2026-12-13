@@ -16,7 +16,11 @@ import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzFormModule } from 'ng-zorro-antd/form';
+import { NzInputModule } from 'ng-zorro-antd/input';
 import { PageTitleComponent } from '../page-title.component';
+import { arquivoExcedeLimiteAnexo, HINT_ANEXO_PDF_LIMITE, MSG_ANEXO_EXCEDE_LIMITE } from '../anexo-limites';
 import { ExportExcelButtonComponent } from '../components/export-excel-button.component';
 import { ExcelExportColumn } from '../services/excel-export.service';
 import { ArquivoService } from '../services/arquivo.service';
@@ -46,7 +50,7 @@ interface PessoaItem { codigo: number; documento: string; razao: string; fantasi
 interface DasItem {
   codigo: number; codigoPessoa: number; documento: string; razao: string;
   prefeitura: string; periodo: string; valorTributado: string; valorTributo: string;
-  mensagem: string; status: string; nomeArquivo: string;
+  mensagem: string; status: string; nomeArquivo: string; dataRef?: string;
   tributoAnterior?: string;
   alertaTributo?: 'normal' | 'amarelo' | 'vermelho';
   erroConsultaRobo?: boolean; erroConsultaDetalhe?: string;
@@ -68,7 +72,8 @@ interface Relatorio {
   imports: [
     CommonModule, FormsModule, NzCardModule, NzTableModule, NzTagModule, NzIconModule,
     NzButtonModule, NzSkeletonModule, NzMessageModule, NzCollapseModule, NzBadgeModule,
-    NzToolTipModule, NzDividerModule, NzCheckboxModule, PageTitleComponent, CnpjPipe, DasValorPipe,
+    NzToolTipModule, NzDividerModule, NzCheckboxModule, NzModalModule, NzFormModule, NzInputModule,
+    PageTitleComponent, CnpjPipe, DasValorPipe,
     ExportExcelButtonComponent, EnvioArquivoClienteComponent
   ],
   template: `
@@ -209,21 +214,21 @@ interface Relatorio {
           <nz-collapse-panel [nzHeader]="hdr4" [nzActive]="false" [nzExtra]="cnt4">
             <ng-template #hdr4><span class="sec-hdr"><i nz-icon nzType="bug" style="color:#ff4d4f;margin-right:6px"></i>Geradas com erro</span></ng-template>
             <ng-template #cnt4><nz-badge [nzCount]="dados.totalComErro" [nzStyle]="badgeStyle(dados.totalComErro,'red')"></nz-badge></ng-template>
-            <ng-container [ngTemplateOutlet]="tabelaDAS" [ngTemplateOutletContext]="{rows: dados.comErro, fileName: 'historico-das-com-erro', erro: true}"></ng-container>
+            <ng-container [ngTemplateOutlet]="tabelaDAS" [ngTemplateOutletContext]="{rows: dados.comErro, fileName: 'historico-das-com-erro', erro: true, permitirManual: true}"></ng-container>
           </nz-collapse-panel>
 
           <!-- 5: Sem Faturamento (sem robô) -->
           <nz-collapse-panel [nzHeader]="hdr5" [nzActive]="false" [nzExtra]="cnt5">
             <ng-template #hdr5><span class="sec-hdr"><i nz-icon nzType="robot" style="color:darkgoldenrod;margin-right:6px"></i>Sem Faturamento — sem consulta do Robô</span></ng-template>
             <ng-template #cnt5><nz-badge [nzCount]="dados.semFaturamento.length" [nzStyle]="badgeStyle(dados.semFaturamento.length,'gold')"></nz-badge></ng-template>
-            <ng-container [ngTemplateOutlet]="tabelaDASFat" [ngTemplateOutletContext]="{rows: dados.semFaturamento, fileName: 'historico-das-sem-faturamento-robo', erro: false, comTributoAnterior: true}"></ng-container>
+            <ng-container [ngTemplateOutlet]="tabelaDASFat" [ngTemplateOutletContext]="{rows: dados.semFaturamento, fileName: 'historico-das-sem-faturamento-robo', erro: false, comTributoAnterior: true, permitirManual: true}"></ng-container>
           </nz-collapse-panel>
 
           <!-- 6: Sem valor de Faturamento (prefeituras com robô) -->
           <nz-collapse-panel [nzHeader]="hdr6" [nzActive]="false" [nzExtra]="cnt6">
             <ng-template #hdr6><span class="sec-hdr"><i nz-icon nzType="dollar" style="color:darkgoldenrod;margin-right:6px"></i>Sem valor de Faturamento</span></ng-template>
             <ng-template #cnt6><nz-badge [nzCount]="dados.semValorFaturamento.length" [nzStyle]="badgeStyle(dados.semValorFaturamento.length,'gold')"></nz-badge></ng-template>
-            <ng-container [ngTemplateOutlet]="tabelaDASFat" [ngTemplateOutletContext]="{rows: dados.semValorFaturamento, fileName: 'historico-das-sem-valor-faturamento', erro: false, marcarErroRobo: true, comTributoAnterior: true}"></ng-container>
+            <ng-container [ngTemplateOutlet]="tabelaDASFat" [ngTemplateOutletContext]="{rows: dados.semValorFaturamento, fileName: 'historico-das-sem-valor-faturamento', erro: false, marcarErroRobo: true, comTributoAnterior: true, permitirManual: true}"></ng-container>
           </nz-collapse-panel>
 
           <!-- 7: Aguardando -->
@@ -251,7 +256,7 @@ interface Relatorio {
       </ng-container>
 
       <!-- Template: tabela DAS simples (sem botão abrir) -->
-      <ng-template #tabelaDAS let-rows="rows" let-fileName="fileName" let-erro="erro">
+      <ng-template #tabelaDAS let-rows="rows" let-fileName="fileName" let-erro="erro" let-permitirManual="permitirManual">
         <div class="sec-export"><app-export-excel-button [data]="$any(rows)" [columns]="exportColumnsDas" [fileName]="fileName" /></div>
         <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
           [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
@@ -265,6 +270,7 @@ interface Relatorio {
             <th nzWidth="95px" nzAlign="right">Val. Tributo</th>
             <th nzWidth="180px">Mensagem</th>
             <th nzWidth="115px" nzAlign="center">Status</th>
+            <th *ngIf="permitirManual" nzWidth="120px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
             <tr *ngFor="let r of rows" [class.row-erro]="erro">
@@ -277,14 +283,19 @@ interface Relatorio {
               <td nzAlign="right" class="mono val-tributo">{{ r.valorTributo | dasValor }}</td>
               <td><span class="msg-cell" nz-tooltip [nzTooltipTitle]="r.mensagem">{{ r.mensagem || '—' }}</span></td>
               <td nzAlign="center"><nz-tag [nzColor]="statusColor(r.status)">{{ r.status || '—' }}</nz-tag></td>
+              <td *ngIf="permitirManual" nzAlign="center">
+                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r)">
+                  <i nz-icon nzType="file-add"></i> DAS manual
+                </button>
+              </td>
             </tr>
-            <tr *ngIf="!rows.length"><td colspan="9" class="empty-row">Nenhum registro.</td></tr>
+            <tr *ngIf="!rows.length"><td [attr.colspan]="permitirManual ? 10 : 9" class="empty-row">Nenhum registro.</td></tr>
           </tbody>
         </nz-table>
       </ng-template>
 
       <!-- Template: tabela DAS com botão Baixar -->
-      <ng-template #tabelaDASFat let-rows="rows" let-fileName="fileName" let-erro="erro" let-marcarErroRobo="marcarErroRobo" let-comTributoAnterior="comTributoAnterior">
+      <ng-template #tabelaDASFat let-rows="rows" let-fileName="fileName" let-erro="erro" let-marcarErroRobo="marcarErroRobo" let-comTributoAnterior="comTributoAnterior" let-permitirManual="permitirManual">
         <div class="sec-export"><app-export-excel-button [data]="$any(rows)" [columns]="comTributoAnterior ? exportColumnsDasFatComAnterior : exportColumnsDasFat" [fileName]="fileName" /></div>
         <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
           [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
@@ -300,6 +311,7 @@ interface Relatorio {
             <th nzWidth="160px">Mensagem</th>
             <th nzWidth="105px" nzAlign="center">Status</th>
             <th nzWidth="80px" nzAlign="center">DAS</th>
+            <th *ngIf="permitirManual" nzWidth="120px" nzAlign="center">Ação</th>
           </tr></thead>
           <tbody>
             <tr *ngFor="let r of rows"
@@ -331,8 +343,13 @@ interface Relatorio {
                 </button>
                 <span *ngIf="!r.nomeArquivo" class="muted">—</span>
               </td>
+              <td *ngIf="permitirManual" nzAlign="center">
+                <button nz-button nzType="link" nzSize="small" (click)="abrirDasManual(r)">
+                  <i nz-icon nzType="file-add"></i> DAS manual
+                </button>
+              </td>
             </tr>
-            <tr *ngIf="!rows.length"><td [attr.colspan]="10" class="empty-row">Nenhum registro.</td></tr>
+            <tr *ngIf="!rows.length"><td [attr.colspan]="permitirManual ? 11 : (comTributoAnterior ? 11 : 10)" class="empty-row">Nenhum registro.</td></tr>
           </tbody>
         </nz-table>
       </ng-template>
@@ -400,6 +417,45 @@ interface Relatorio {
         [itens]="envioItens"
         canalPadrao="Todos"
         (envioConcluido)="onEnvioConcluido()" />
+
+      <nz-modal
+        [(nzVisible)]="manualDasVisible"
+        nzTitle="DAS manual — concluir para envio"
+        [nzWidth]="520"
+        [nzOkLoading]="manualDasSalvando"
+        nzOkText="Salvar e concluir"
+        (nzOnCancel)="fecharDasManual()"
+        (nzOnOk)="confirmarDasManual()">
+        <ng-container *nzModalContent>
+          <p *ngIf="manualDasItem" class="manual-hint">
+            <strong>{{ manualDasItem.razao }}</strong>
+            <span class="muted"> · Cód. {{ manualDasItem.codigoPessoa }}</span>
+            <span *ngIf="manualDasItem.periodo"> · Período {{ manualDasItem.periodo }}</span>
+          </p>
+          <p class="manual-hint muted">O DAS será gravado com status <strong>Concluido</strong> e aparecerá em «DAS Aguardando Envio».</p>
+          <nz-form-item>
+            <nz-form-label nzRequired>Valor tributado (R$)</nz-form-label>
+            <nz-form-control>
+              <input nz-input [(ngModel)]="manualValorTributado" placeholder="0,00" />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Valor tributo (R$)</nz-form-label>
+            <nz-form-control>
+              <input nz-input [(ngModel)]="manualValorTributo" placeholder="0,00" />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label [nzRequired]="!manualDasItem?.nomeArquivo">PDF do DAS</nz-form-label>
+            <nz-form-control>
+              <input type="file" accept=".pdf,application/pdf" (change)="onArquivoDasManual($event)" />
+              <div class="upload-hint">{{ hintAnexoPdf }}</div>
+              <p *ngIf="manualArquivoNome" class="muted" style="margin-top:4px;font-size:12px">{{ manualArquivoNome }}</p>
+              <p *ngIf="manualDasItem?.nomeArquivo" class="muted" style="margin-top:6px;font-size:12px">Já existe arquivo; envie outro PDF para substituir.</p>
+            </nz-form-control>
+          </nz-form-item>
+        </ng-container>
+      </nz-modal>
     </div>
   `,
   styles: [`
@@ -487,6 +543,9 @@ interface Relatorio {
     .row-erro { color: #ff4d4f; }
     .row-erro-robo { background-color: #fff3cd !important; }
     .erro-robo-msg { display: block; color: #856404; font-weight: 600; font-size: .78rem; margin-bottom: 2px; }
+    .manual-hint { margin-bottom: 12px; }
+    .upload-hint { margin-top: 6px; font-size: 12px; color: rgba(0,0,0,.45); }
+    .acoes-cell { white-space: nowrap; }
   `]
 })
 export class HistoricoDasComponent implements OnInit {
@@ -496,6 +555,15 @@ export class HistoricoDasComponent implements OnInit {
   envioVisible = false;
   envioItens: ArquivoEnvioRef[] = [];
   selecionadosAguardando = new Set<number>();
+
+  manualDasVisible = false;
+  manualDasSalvando = false;
+  manualDasItem: DasItem | null = null;
+  manualValorTributado = '';
+  manualValorTributo = '';
+  manualArquivoRaw: File | null = null;
+  manualArquivoNome = '';
+  readonly hintAnexoPdf = HINT_ANEXO_PDF_LIMITE;
 
   readonly exportColumnsPessoa: ExcelExportColumn<PessoaItem>[] = [
     { key: 'codigo', title: 'Código' },
@@ -835,8 +903,148 @@ export class HistoricoDasComponent implements OnInit {
       valorTributo: String(raw['valorTributo'] ?? raw['ValorTributo'] ?? ''),
       mensagem: String(raw['mensagem'] ?? raw['Mensagem'] ?? ''),
       status: String(raw['status'] ?? raw['Status'] ?? ''),
-      nomeArquivo: String(raw['nomeArquivo'] ?? raw['NomeArquivo'] ?? '')
+      nomeArquivo: String(raw['nomeArquivo'] ?? raw['NomeArquivo'] ?? ''),
+      dataRef: String(raw['data'] ?? raw['Data'] ?? '')
     };
+  }
+
+  abrirDasManual(item: DasItem): void {
+    this.manualDasItem = item;
+    this.manualValorTributado = item.valorTributado && item.valorTributado !== '0' ? item.valorTributado : '';
+    this.manualValorTributo = item.valorTributo && item.valorTributo !== '0' && item.valorTributo !== '0,00' ? item.valorTributo : '';
+    this.manualArquivoRaw = null;
+    this.manualArquivoNome = '';
+    this.manualDasVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  /** Impede fechar o modal antes do fim do upload/salvar. */
+  confirmarDasManual(): false {
+    this.salvarDasManual();
+    return false;
+  }
+
+  fecharDasManual(): void {
+    this.manualDasVisible = false;
+    this.manualDasItem = null;
+    this.manualArquivoRaw = null;
+    this.manualArquivoNome = '';
+    this.cdr.markForCheck();
+  }
+
+  onArquivoDasManual(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (arquivoExcedeLimiteAnexo(file.size)) {
+      this.message.error(MSG_ANEXO_EXCEDE_LIMITE);
+      input.value = '';
+      return;
+    }
+    if (file.type && file.type !== 'application/pdf') {
+      this.message.warning('Selecione um arquivo PDF.');
+      input.value = '';
+      return;
+    }
+    this.manualArquivoRaw = file;
+    this.manualArquivoNome = file.name;
+    this.cdr.markForCheck();
+  }
+
+  salvarDasManual(): void {
+    const item = this.manualDasItem;
+    if (!item?.codigo) {
+      this.message.error('Registro DAS inválido.');
+      return;
+    }
+    const valorTributado = this.formatValorMoedaApi(this.manualValorTributado);
+    const valorTributo = this.formatValorMoedaApi(this.manualValorTributo);
+    if (!valorTributado || valorTributado === '0' || valorTributado === '0,00') {
+      this.message.warning('Informe o valor tributado.');
+      return;
+    }
+    if (!valorTributo || valorTributo === '0' || valorTributo === '0,00') {
+      this.message.warning('Informe o valor do tributo.');
+      return;
+    }
+    if (!this.manualArquivoRaw && !item.nomeArquivo) {
+      this.message.warning('Anexe o PDF do DAS.');
+      return;
+    }
+
+    const aplicarPut = (nomeArquivo: string) => {
+      const agora = new Date();
+      const periodo = item.periodo?.trim() || this.formatPeriodoMesAtual(agora);
+      const payload = {
+        codigo: item.codigo,
+        codigoPessoa: item.codigoPessoa,
+        periodo,
+        valorTributado,
+        valorTributo,
+        mensagem: 'DAS incluído manualmente',
+        data: item.dataRef || agora.toISOString(),
+        excluido: false,
+        status: 'Concluido',
+        nomeArquivo
+      };
+      this.http.put(`${this.api}/DAS`, payload, { headers: this.h })
+        .pipe(timeout(30000), catchError(() => of(null)))
+        .subscribe(res => {
+          this.manualDasSalvando = false;
+          if (res === null) {
+            this.message.error('Erro ao salvar DAS.');
+            this.cdr.markForCheck();
+            return;
+          }
+          this.message.success('DAS concluído. Confira em «DAS Aguardando Envio».');
+          this.fecharDasManual();
+          this.carregar();
+        });
+    };
+
+    this.manualDasSalvando = true;
+    this.cdr.markForCheck();
+
+    if (!this.manualArquivoRaw) {
+      aplicarPut(item.nomeArquivo);
+      return;
+    }
+
+    const arquivoGuid = crypto.randomUUID();
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1];
+      this.http.post(`${this.api}/ArmazenamentoDeObjeto`, {
+        codigo: arquivoGuid,
+        image: base64,
+        pasta: String(item.codigoPessoa)
+      }, { headers: this.h }).pipe(timeout(60000), catchError(() => of(null))).subscribe(res => {
+        if (res === null) {
+          this.message.error('Erro ao enviar o PDF.');
+          this.manualDasSalvando = false;
+          this.cdr.markForCheck();
+          return;
+        }
+        aplicarPut(arquivoGuid);
+      });
+    };
+    reader.onerror = () => {
+      this.message.error('Erro ao ler o PDF.');
+      this.manualDasSalvando = false;
+      this.cdr.markForCheck();
+    };
+    reader.readAsDataURL(this.manualArquivoRaw);
+  }
+
+  private formatValorMoedaApi(valor: string): string {
+    const n = this.parseValorMonetario(valor);
+    if (n === null) return String(valor || '').trim();
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  private formatPeriodoMesAtual(data: Date): string {
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    return `${mes}/${data.getFullYear()}`;
   }
 
   abrirArquivo(d: DasItem) {
