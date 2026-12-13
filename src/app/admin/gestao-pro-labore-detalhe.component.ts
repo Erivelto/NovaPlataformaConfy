@@ -142,11 +142,11 @@ interface FolhaMesCampo {
             <nz-divider nzText="Registros cadastrados"></nz-divider>
 
             <nz-table
-              [nzData]="registros"
+              [nzData]="registrosExibidos"
               nzBordered
               nzSize="middle"
               [nzLoading]="loadingFolha"
-              [nzShowPagination]="registros.length > 10"
+              [nzShowPagination]="registrosExibidos.length > 10"
               [nzPageSize]="10">
               <thead>
                 <tr>
@@ -157,7 +157,7 @@ interface FolhaMesCampo {
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let r of registros">
+                <tr *ngFor="let r of registrosExibidos">
                   <td>{{ labelPeriodo(r.mesReferencia, r.anoReferencia) }}</td>
                   <td>{{ r.valor | currency:'BRL':'symbol':'1.2-2' }}</td>
                   <td>{{ labelPeriodo(r.mesApuracao, r.anoApuracao) }}</td>
@@ -177,7 +177,7 @@ interface FolhaMesCampo {
                     </button>
                   </td>
                 </tr>
-                <tr *ngIf="registros.length === 0 && !loadingFolha">
+                <tr *ngIf="registrosExibidos.length === 0 && !loadingFolha">
                   <td colspan="4" class="empty">Nenhum salário cadastrado.</td>
                 </tr>
               </tbody>
@@ -281,6 +281,17 @@ export class GestaoProLaboreDetalheComponent implements OnInit {
 
   get editLabel(): string {
     return this.labelPeriodo(this.editMes, this.editAno);
+  }
+
+  /** Apenas os 13 meses da grade do PA selecionado (evita listar sobras de seed/carga antiga). */
+  get registrosExibidos(): PessoaFolhaSalario[] {
+    const chaves = new Set(this.camposFolha.map(c => `${c.mes}-${c.ano}`));
+    return this.registros
+      .filter(r => chaves.has(`${r.mesReferencia}-${r.anoReferencia}`))
+      .sort((a, b) => {
+        if (a.anoReferencia !== b.anoReferencia) return a.anoReferencia - b.anoReferencia;
+        return a.mesReferencia - b.mesReferencia;
+      });
   }
 
   private get headers(): HttpHeaders {
