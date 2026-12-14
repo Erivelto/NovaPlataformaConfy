@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -171,7 +172,7 @@ const REMEMBER_KEY = 'contfy_remembered_user';
     }`
   ]
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, AfterViewInit {
   username = '';
   password = '';
   loading = false;
@@ -180,13 +181,30 @@ export class LoginComponent implements OnInit {
   rememberMe = false;
   readonly siteHomeUrl = siteHomeUrl;
 
-  constructor(private router: Router, private loginService: LoginService) {}
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private loginService: LoginService,
+    private message: NzMessageService,
+  ) {}
 
   ngOnInit(): void {
     const saved = localStorage.getItem(REMEMBER_KEY);
     if (saved) {
       this.username = saved;
       this.rememberMe = true;
+    }
+  }
+
+  ngAfterViewInit(): void {
+    if (this.route.snapshot.queryParamMap.get('senhaAlterada') === '1') {
+      this.message.success('Senha alterada com sucesso. Faça login com a nova senha.');
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { senhaAlterada: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     }
   }
 
