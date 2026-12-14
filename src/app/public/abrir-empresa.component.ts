@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { ContratacaoFormComponent } from './contratacao-form.component';
+import { SITE } from './site.constants';
 
 const ABERTURA_DOCUMENTOS = [
   'Espelho do IPTU no local onde a empresa será registrada',
@@ -107,7 +108,7 @@ export class AbrirEmpresaComponent {
   standalone: true,
   imports: [CommonModule, NzCardModule, NzIconModule, ContratacaoFormComponent],
   template: `
-    <section class="pub-page-hero"><div class="pub-container"><h1>Mudar de contador</h1><p>Migração sem custo para a Contfy — mensalidade a partir de R$ 219,90/mês no Simples Nacional.</p></div></section>
+    <section class="pub-page-hero"><div class="pub-container"><h1>Mudar de contador</h1><p>Migração sem custo para a Contfy — mensalidade {{ site.mensalidadeServicosMensal }} no Simples Nacional.</p></div></section>
     <section class="pub-section">
       <div class="pub-container pub-abrir-grid">
         <nz-card class="pub-info-card">
@@ -183,6 +184,7 @@ export class AbrirEmpresaComponent {
   `]
 })
 export class MudarContadorComponent {
+  readonly site = SITE;
   readonly documentos = [
     'CNH ou RG',
     'Certificado Digital',

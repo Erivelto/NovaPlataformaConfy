@@ -5,13 +5,13 @@ export const SITE = {
   whatsappDisplay: '(11) 91047-3458',
   email: 'contato@contfy.com.br',
   atendimentoHorario: 'Segunda a sexta, em horário comercial',
+  /** Valor de referência do plano de serviços (sem texto de mensalidade). */
   planoBasicoValor: 'R$ 219,90',
-  /** Serviços no Simples Nacional (plano básico online). */
-  mensalidadeServicosSimples: 'R$ 219,90',
-  /** Comércio enquadrado no Simples Nacional (modelo online, sujeito à análise). */
-  mensalidadeComercioSimples: 'R$ 350,00',
-  /** Lucro Presumido / Real e demais regimes fora do Simples (contabilidade consultiva). */
-  mensalidadeForaSimplesDe: 'R$ 475,00',
+  /** Textos de mensalidade sempre com “a partir de”. */
+  mensalidadeServicosMensal: 'a partir de R$ 219,90/mês',
+  mensalidadeComercioMensal: 'a partir de R$ 350,00/mês',
+  mensalidadeForaSimplesMensal: 'a partir de R$ 475,00/mês',
+  adicionalFuncionarioMensal: 'a partir de R$ 55,00/funcionário/mês',
   aberturaEmpresaValor: 'R$ 900,00',
   migracaoMeiValor: 'R$ 1.200,00',
   googleRating: 4.8,
@@ -54,7 +54,7 @@ export const JOURNEY_CARDS: readonly JourneyCard[] = [
   {
     id: 'troca',
     title: 'Quero trocar de contador',
-    desc: 'Migração sem custo + mensalidade a partir de R$ 219,90/mês no Simples.',
+    desc: `Migração sem custo + mensalidade ${SITE.mensalidadeServicosMensal} no Simples.`,
     ctaLabel: 'Falar sobre troca',
     whatsappPreset: 'troca',
     portalHint: 'Já fechou? Envie documentos pelo portal.',
@@ -83,13 +83,13 @@ export const HYBRID_ATTENDANCE = {
     'Contabilidade digital para serviços e comércio no Simples Nacional, com plataforma e WhatsApp. Para Lucro Presumido, Lucro Real ou atendimento presencial, contabilidade tradicional com proposta sob medida.',
   onlineTitle: 'Contabilidade online (Simples Nacional)',
   onlineItems: [
-    `Serviços a partir de ${SITE.mensalidadeServicosSimples}/mês`,
-    `Comércio no Simples a partir de ${SITE.mensalidadeComercioSimples}/mês`,
+    `Serviços ${SITE.mensalidadeServicosMensal}`,
+    `Comércio no Simples ${SITE.mensalidadeComercioMensal}`,
     'Portal para documentos e notas + suporte humano rápido',
   ] as const,
   consultivaTitle: 'Contabilidade consultiva / presencial',
   consultivaItems: [
-    `Mensalidade a partir de ${SITE.mensalidadeForaSimplesDe}/mês`,
+    `Mensalidade ${SITE.mensalidadeForaSimplesMensal}`,
     'Lucro Presumido, Lucro Real e operações mais complexas',
     'Proposta personalizada conforme porte e regime',
   ] as const,
@@ -196,7 +196,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     featured: true,
     price: 'R$ 0',
     priceSuffix: ' na troca',
-    priceDetail: `+ mensalidade a partir de ${SITE.planoBasicoValor}/mês`,
+    priceDetail: `+ mensalidade ${SITE.mensalidadeServicosMensal}`,
     description: 'Prestadores de serviço no Simples Nacional que já têm CNPJ e querem atendimento mais rápido.',
     benefits: [
       'Migração completa da contabilidade sem custo extra',
@@ -250,23 +250,23 @@ export const PLAN_PRICE_SUPPLEMENTS = [
   {
     id: 'funcionario',
     title: 'Com funcionários',
-    price: 'R$ 55,00',
+    price: 'a partir de R$ 55,00',
     priceSuffix: '/ funcionário / mês',
     description: 'Adicional transparente sobre a mensalidade do seu plano no Simples Nacional.',
   },
   {
     id: 'comercio-simples',
     title: 'Comércio no Simples Nacional',
-    price: SITE.mensalidadeComercioSimples,
-    priceSuffix: '/ mês',
+    price: SITE.mensalidadeComercioMensal,
+    priceSuffix: '',
     description:
       'Mensalidade para operações de comércio enquadradas no Simples Nacional no modelo online, após verificação do perfil da empresa.',
   },
   {
     id: 'fora-simples',
     title: 'Fora do Simples Nacional',
-    price: SITE.mensalidadeForaSimplesDe,
-    priceSuffix: '/ mês',
+    price: SITE.mensalidadeForaSimplesMensal,
+    priceSuffix: '',
     description:
       'Lucro Presumido, Lucro Real ou operações que não se enquadram no Simples: mensalidade a partir deste valor, com proposta conforme o porte e a complexidade.',
   },
@@ -366,7 +366,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Quanto custa para trocar de contador?',
-    a: `Não cobramos nada para transferir sua empresa para a Contfy. Você paga apenas a mensalidade do plano (a partir de ${SITE.planoBasicoValor}/mês para serviços no Simples Nacional).`,
+    a: `Não cobramos nada para transferir sua empresa para a Contfy. Você paga apenas a mensalidade do plano (${SITE.mensalidadeServicosMensal} para serviços no Simples Nacional).`,
   },
   {
     q: 'O valor de R$ 900 para abrir empresa já inclui tudo?',
@@ -378,7 +378,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Vocês atendem comércio e empresas fora do Simples Nacional?',
-    a: `Sim. Comércio no Simples Nacional: a partir de ${SITE.mensalidadeComercioSimples}/mês (modelo online, após análise). Fora do Simples: mensalidade a partir de ${SITE.mensalidadeForaSimplesDe}/mês, com proposta sob medida.`,
+    a: `Sim. Comércio no Simples Nacional: ${SITE.mensalidadeComercioMensal} (modelo online, após análise). Fora do Simples: ${SITE.mensalidadeForaSimplesMensal}, com proposta sob medida.`,
   },
   {
     q: 'Como acesso a plataforma após contratar?',
@@ -426,10 +426,6 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'O Plano Básico atende empresas com funcionário?',
-    a: 'O Plano Básico é indicado para empresa de serviços no Simples Nacional, com até 2 sócios e sem funcionário. Há adicional de R$ 55,00 por funcionário/mês. Para outros perfis, fale com a equipe para avaliarmos a melhor opção.',
-  },
-  {
-    q: 'Vocês atendem comércio e empresas fora do Simples Nacional?',
-    a: 'Sim. Para comércio no Simples Nacional, a mensalidade no modelo online é a partir de R$ 350,00/mês, após análise do enquadramento. Para Lucro Presumido, Lucro Real ou empresas fora do Simples, a mensalidade começa em R$ 475,00/mês, com proposta alinhada ao porte da operação.',
+    a: `O Plano Básico é indicado para empresa de serviços no Simples Nacional, com até 2 sócios e sem funcionário. Há adicional ${SITE.adicionalFuncionarioMensal}. Para outros perfis, fale com a equipe para avaliarmos a melhor opção.`,
   },
 ] as const;

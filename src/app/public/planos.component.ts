@@ -53,8 +53,8 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
       <div class="pub-container pub-plan-supplements">
         <h2 class="pub-plan-supplements-title">Outros perfis e adicionais</h2>
         <p class="pub-plan-supplements-lead">
-          No <strong>Simples Nacional</strong>: serviços a partir de {{ site.planoBasicoValor }}/mês e comércio a partir de
-          {{ site.mensalidadeComercioSimples }}/mês. Fora do Simples, mensalidade a partir de {{ site.mensalidadeForaSimplesDe }}/mês.
+          No <strong>Simples Nacional</strong>: serviços {{ site.mensalidadeServicosMensal }}, comércio
+          {{ site.mensalidadeComercioMensal }}. Fora do Simples: {{ site.mensalidadeForaSimplesMensal }}.
         </p>
         <div class="pub-plan-supplements-grid">
           <article *ngFor="let item of planSupplements" class="pub-plan-supplement-card">

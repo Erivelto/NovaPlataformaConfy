@@ -9,7 +9,7 @@ export interface PageSeo {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_DESCRIPTION = `Contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos. Troca de contador gratuita (mensalidade ${SITE.planoBasicoValor}) e abertura por ${SITE.aberturaEmpresaValor} com taxas inclusas. Nota ${SITE.googleRating} no Google.`;
+const DEFAULT_DESCRIPTION = `Contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos. Troca de contador gratuita (mensalidade ${SITE.mensalidadeServicosMensal}) e abertura por ${SITE.aberturaEmpresaValor} com taxas inclusas. Nota ${SITE.googleRating} no Google.`;
 
 function homeJsonLd(baseUrl: string): Record<string, unknown>[] {
   return [
@@ -65,7 +65,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/planos': {
       title: 'Planos e serviços de contabilidade',
       description:
-        'Planos Contfy: serviços no Simples a partir de R$ 219,90/mês, comércio no Simples a partir de R$ 350/mês, fora do Simples a partir de R$ 475/mês. Abertura e troca de contador.',
+        `Planos Contfy: serviços Simples ${SITE.mensalidadeServicosMensal}, comércio ${SITE.mensalidadeComercioMensal}, fora do Simples ${SITE.mensalidadeForaSimplesMensal}. Abertura e troca de contador.`,
       path: '/planos',
     },
     '/como-funciona': {
@@ -90,7 +90,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/mudar-contador': {
       title: 'Mudar de contador',
       description:
-        'Troque de contador sem custo de migração para a Contfy. Mensalidade a partir de R$ 219,90/mês no Simples Nacional com suporte humano.',
+        `Troque de contador sem custo de migração para a Contfy. Mensalidade ${SITE.mensalidadeServicosMensal} no Simples Nacional com suporte humano.`,
       path: '/mudar-contador',
     },
     '/migrar-mei': {
