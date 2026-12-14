@@ -5,8 +5,10 @@ import { filter } from 'rxjs';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { MEDIA, SITE } from './site.constants';
-import { appLoginUrl } from './external-links';
+import { appLoginUrl, integracaoEntrarUrl } from './external-links';
 import { SeoService } from './seo.service';
+import { SiteAnalyticsService } from './site-analytics.service';
+import { buildWhatsAppUrl } from './site-whatsapp.util';
 
 @Component({
   selector: 'app-public-layout',
@@ -33,13 +35,13 @@ import { SeoService } from './seo.service';
             <a routerLink="/planos" routerLinkActive="active" (click)="closeMenu()">Serviços</a>
             <a routerLink="/contato" (click)="closeMenu()">Contato</a>
             <div class="pub-nav-actions">
-              <a nz-button nzType="default" class="pub-btn-ghost pub-link-btn" [href]="appLoginUrl" (click)="closeMenu()">Já sou cliente</a>
-              <a nz-button nzType="primary" class="pub-link-btn" routerLink="/plataforma" (click)="closeMenu()">Conhecer plataforma</a>
+              <a nz-button nzType="default" class="pub-btn-ghost pub-link-btn" [href]="integracaoEntrarUrl" (click)="onPortalClick('menu'); closeMenu()">Enviar documentos</a>
+              <a nz-button nzType="primary" class="pub-link-btn pub-btn-wa" [href]="headerWhatsAppUrl" (click)="onWhatsAppHeader($event); closeMenu()">Falar em 5 min</a>
             </div>
           </nav>
           <div class="pub-header-actions pub-header-actions--desktop">
-            <a nz-button nzType="default" class="pub-btn-ghost pub-link-btn" [href]="appLoginUrl">Já sou cliente</a>
-            <a nz-button nzType="primary" class="pub-link-btn" routerLink="/plataforma">Conhecer plataforma</a>
+            <a nz-button nzType="default" class="pub-btn-ghost pub-link-btn" [href]="integracaoEntrarUrl" (click)="onPortalClick('header')">Enviar documentos</a>
+            <a nz-button nzType="primary" class="pub-link-btn pub-btn-wa" [href]="headerWhatsAppUrl" (click)="onWhatsAppHeader($event)">Falar em 5 min</a>
           </div>
           <button
             type="button"
@@ -71,6 +73,7 @@ import { SeoService } from './seo.service';
             <strong>Serviços</strong>
             <a routerLink="/abrir-empresa">Abrir empresa</a>
             <a routerLink="/mudar-contador">Mudar de contador</a>
+            <a routerLink="/migrar-mei">Migrar MEI</a>
             <a routerLink="/planos">Planos e serviços</a>
             <a routerLink="/plataforma">Demonstração</a>
           </div>
@@ -79,20 +82,21 @@ import { SeoService } from './seo.service';
             <a routerLink="/como-funciona">Como funciona</a>
             <a routerLink="/" fragment="faq">Perguntas frequentes</a>
             <a routerLink="/contato">Fale conosco</a>
-            <a [href]="whatsappUrl" target="_blank" rel="noopener">WhatsApp</a>
+            <a [href]="whatsappUrl" target="_blank" rel="noopener" (click)="onWhatsAppFab($event)">WhatsApp</a>
           </div>
           <div>
             <strong>Contato</strong>
             <a [href]="'tel:' + site.whatsapp">{{ site.whatsappDisplay }}</a>
             <a [href]="'mailto:' + site.email">{{ site.email }}</a>
             <span class="pub-footer-meta">{{ site.atendimentoHorario }}</span>
-            <a [href]="appLoginUrl">Já sou cliente</a>
+            <a [href]="integracaoEntrarUrl" (click)="onPortalClick('footer')">Portal de integração</a>
+            <a [href]="appLoginUrl">Já sou cliente (plataforma)</a>
             <span class="pub-footer-copy">© {{ site.copyrightYear }} Contfy</span>
           </div>
         </div>
       </footer>
 
-      <a class="pub-whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <a class="pub-whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp" (click)="onWhatsAppFab($event)">
         <i nz-icon nzType="message"></i>
       </a>
     </div>
@@ -204,6 +208,12 @@ import { SeoService } from './seo.service';
     .pub-nav-actions { display: none; }
     .pub-btn-ghost { border-color: var(--primary-color) !important; color: var(--primary-color) !important; }
     .pub-link-btn { text-decoration: none; display: inline-flex; align-items: center; }
+    .pub-btn-wa {
+      min-height: 48px;
+      background: #25d366 !important;
+      border-color: #25d366 !important;
+    }
+    .pub-btn-wa:hover { filter: brightness(1.05); }
     .pub-main { min-height: calc(100vh - 160px); }
     .pub-footer {
       background: #fff;
@@ -328,11 +338,14 @@ import { SeoService } from './seo.service';
 export class PublicLayoutComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(SiteAnalyticsService);
 
   readonly site = SITE;
   readonly media = MEDIA;
-  readonly whatsappUrl = `https://wa.me/${SITE.whatsapp}`;
+  readonly whatsappUrl = buildWhatsAppUrl();
+  readonly headerWhatsAppUrl = buildWhatsAppUrl();
   readonly appLoginUrl = appLoginUrl;
+  readonly integracaoEntrarUrl = integracaoEntrarUrl;
 
   menuOpen = false;
 
@@ -352,5 +365,19 @@ export class PublicLayoutComponent implements OnInit {
 
   closeMenu(): void {
     this.menuOpen = false;
+  }
+
+  onWhatsAppHeader(event: MouseEvent): void {
+    event.preventDefault();
+    this.analytics.clickWhatsApp('sticky_bar', this.headerWhatsAppUrl);
+  }
+
+  onWhatsAppFab(event: MouseEvent): void {
+    event.preventDefault();
+    this.analytics.clickWhatsApp('fab', this.whatsappUrl);
+  }
+
+  onPortalClick(placement: string): void {
+    this.analytics.clickClientPortal(placement);
   }
 }

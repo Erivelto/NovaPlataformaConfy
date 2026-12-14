@@ -5,12 +5,9 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { SITE } from './site.constants';
-
-declare global {
-  interface Window {
-    gtag_report_conversion?: (url?: string) => boolean;
-  }
-}
+import { integracaoEntrarUrl } from './external-links';
+import { SiteAnalyticsService } from './site-analytics.service';
+import { buildWhatsAppUrl } from './site-whatsapp.util';
 
 @Component({
   selector: 'app-contato',
@@ -43,9 +40,9 @@ declare global {
           <a nz-button [href]="'mailto:' + site.email">Enviar e-mail</a>
         </nz-card>
         <nz-card>
-          <h3><i nz-icon nzType="user"></i> Plataforma</h3>
-          <p>Já é cliente? Acesse com o botão <strong>Já sou cliente</strong> no topo do site.</p>
-          <a nz-button nzType="primary" routerLink="/plataforma">Conhecer a plataforma</a>
+          <h3><i nz-icon nzType="cloud-upload"></i> Documentos / integração</h3>
+          <p>Iniciando conosco? Envie documentos pelo portal. Cliente ativo acessa a plataforma pelo topo do site.</p>
+          <a nz-button nzType="primary" [href]="integracaoUrl" (click)="onPortal()">Portal de integração</a>
         </nz-card>
       </div>
     </section>
@@ -61,14 +58,17 @@ declare global {
 })
 export class ContatoComponent {
   readonly site = SITE;
-  readonly whatsappUrl = `https://wa.me/${SITE.whatsapp}`;
+  readonly whatsappUrl = buildWhatsAppUrl();
+  readonly integracaoUrl = integracaoEntrarUrl;
+
+  constructor(private readonly analytics: SiteAnalyticsService) {}
 
   onWhatsAppClick(event: MouseEvent): void {
     event.preventDefault();
-    if (typeof window.gtag_report_conversion === 'function') {
-      window.gtag_report_conversion(this.whatsappUrl);
-      return;
-    }
-    window.location.href = this.whatsappUrl;
+    this.analytics.clickWhatsApp('contato', this.whatsappUrl, true);
+  }
+
+  onPortal(): void {
+    this.analytics.clickClientPortal('contato');
   }
 }

@@ -20,7 +20,7 @@ const ABERTURA_DOCUMENTOS = [
   standalone: true,
   imports: [CommonModule, NzCardModule, NzIconModule, ContratacaoFormComponent],
   template: `
-    <section class="pub-page-hero"><div class="pub-container"><h1>Abrir minha empresa</h1><p>Preencha o formulário e nossa equipe entrará em contato.</p></div></section>
+    <section class="pub-page-hero"><div class="pub-container"><h1>Abrir minha empresa</h1><p>Pacote de R$ 900,00 com taxas governamentais inclusas. Preencha o formulário e nossa equipe entrará em contato.</p></div></section>
     <section class="pub-section">
       <div class="pub-container pub-abrir-grid">
         <nz-card class="pub-info-card">
@@ -107,7 +107,7 @@ export class AbrirEmpresaComponent {
   standalone: true,
   imports: [CommonModule, NzCardModule, NzIconModule, ContratacaoFormComponent],
   template: `
-    <section class="pub-page-hero"><div class="pub-container"><h1>Mudar de contador</h1><p>Faça a transição para a Contfy com segurança e agilidade.</p></div></section>
+    <section class="pub-page-hero"><div class="pub-container"><h1>Mudar de contador</h1><p>Migração sem custo para a Contfy — mensalidade a partir de R$ 219,90/mês no Simples Nacional.</p></div></section>
     <section class="pub-section">
       <div class="pub-container pub-abrir-grid">
         <nz-card class="pub-info-card">

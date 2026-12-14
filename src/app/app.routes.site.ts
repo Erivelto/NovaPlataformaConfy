@@ -12,6 +12,7 @@ export const siteRoutes: Routes = [
 			{ path: 'plataforma', loadComponent: () => import('./public/plataforma-demo.component').then(m => m.PlataformaDemoComponent) },
 			{ path: 'abrir-empresa', loadComponent: () => import('./public/abrir-empresa.component').then(m => m.AbrirEmpresaComponent) },
 			{ path: 'mudar-contador', loadComponent: () => import('./public/abrir-empresa.component').then(m => m.MudarContadorComponent) },
+			{ path: 'migrar-mei', loadComponent: () => import('./public/migrar-mei.component').then(m => m.MigrarMeiComponent) },
 			{ path: 'contato', loadComponent: () => import('./public/contato.component').then(m => m.ContatoComponent) },
 			{ path: 'contratar/sucesso', loadComponent: () => import('./public/contratacao-sucesso.component').then(m => m.ContratacaoSucessoComponent) },
 		]

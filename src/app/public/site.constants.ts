@@ -6,6 +6,18 @@ export const SITE = {
   email: 'contato@contfy.com.br',
   atendimentoHorario: 'Segunda a sexta, em horário comercial',
   planoBasicoValor: 'R$ 219,90',
+  /** Serviços no Simples Nacional (plano básico online). */
+  mensalidadeServicosSimples: 'R$ 219,90',
+  /** Comércio enquadrado no Simples Nacional (modelo online, sujeito à análise). */
+  mensalidadeComercioSimples: 'R$ 350,00',
+  /** Lucro Presumido / Real e demais regimes fora do Simples (contabilidade consultiva). */
+  mensalidadeForaSimplesDe: 'R$ 475,00',
+  aberturaEmpresaValor: 'R$ 900,00',
+  migracaoMeiValor: 'R$ 1.200,00',
+  googleRating: 4.8,
+  googleReviewCount: 18,
+  empresasAtivas: 220,
+  slaRespostaMinutos: 5,
   copyrightYear: 2026,
   /** URL de embed (YouTube/Vimeo). Vazio exibe poster até o vídeo ser publicado. */
   platformDemoVideoEmbedUrl: 'https://www.youtube.com/embed/L3MGj3J8c88',
@@ -20,11 +32,67 @@ export const LEAD_WHATSAPP = {
 } as const;
 
 export const HERO_COPY = {
-  headline: 'Simplifique a contabilidade da sua empresa',
+  trustLine: `★ ${SITE.googleRating} no Google (${SITE.googleReviewCount} avaliações) • +${SITE.empresasAtivas} empresas ativas`,
+  headline: `Contabilidade online com suporte humano de verdade em até ${SITE.slaRespostaMinutos} minutos.`,
   lead:
-    'Abra sua empresa, troque de contador e gerencie NF-e, impostos e documentos em uma plataforma digital — com acompanhamento de especialistas em Simples Nacional.',
+    'Abra sua empresa, troque de contador sem pagar taxa de adesão ou gerencie notas fiscais e impostos em uma plataforma simples e segura — sem robôs travando o seu atendimento.',
   support:
-    'Você solicita o serviço online, nossa equipe analisa seu perfil e, com o acesso liberado, passa a usar a plataforma Contfy com suporte por WhatsApp, telefone e e-mail.',
+    'Somos escritório de contabilidade com contador responsável, não curso nem software sozinho. Dúvidas no WhatsApp; já fechou conosco? Envie documentos pelo portal de integração.',
+} as const;
+
+export interface JourneyCard {
+  id: string;
+  title: string;
+  desc: string;
+  ctaLabel: string;
+  whatsappPreset: 'troca' | 'abertura' | 'migracaoMei';
+  route?: string;
+  portalHint?: string;
+}
+
+export const JOURNEY_CARDS: readonly JourneyCard[] = [
+  {
+    id: 'troca',
+    title: 'Quero trocar de contador',
+    desc: 'Migração sem custo + mensalidade a partir de R$ 219,90/mês no Simples.',
+    ctaLabel: 'Falar sobre troca',
+    whatsappPreset: 'troca',
+    portalHint: 'Já fechou? Envie documentos pelo portal.',
+  },
+  {
+    id: 'abertura',
+    title: 'Quero abrir minha empresa',
+    desc: 'Pacote de R$ 900 com taxas governamentais inclusas.',
+    ctaLabel: 'Falar sobre abertura',
+    whatsappPreset: 'abertura',
+    route: '/abrir-empresa',
+  },
+  {
+    id: 'mei',
+    title: 'Sou MEI e quero virar ME',
+    desc: 'Processo completo por R$ 1.200 com regularização segura.',
+    ctaLabel: 'Migrar meu MEI',
+    whatsappPreset: 'migracaoMei',
+    route: '/migrar-mei',
+  },
+];
+
+export const HYBRID_ATTENDANCE = {
+  title: 'Online e consultivo: um modelo para cada empresa',
+  lead:
+    'Contabilidade digital para serviços e comércio no Simples Nacional, com plataforma e WhatsApp. Para Lucro Presumido, Lucro Real ou atendimento presencial, contabilidade tradicional com proposta sob medida.',
+  onlineTitle: 'Contabilidade online (Simples Nacional)',
+  onlineItems: [
+    `Serviços a partir de ${SITE.mensalidadeServicosSimples}/mês`,
+    `Comércio no Simples a partir de ${SITE.mensalidadeComercioSimples}/mês`,
+    'Portal para documentos e notas + suporte humano rápido',
+  ] as const,
+  consultivaTitle: 'Contabilidade consultiva / presencial',
+  consultivaItems: [
+    `Mensalidade a partir de ${SITE.mensalidadeForaSimplesDe}/mês`,
+    'Lucro Presumido, Lucro Real e operações mais complexas',
+    'Proposta personalizada conforme porte e regime',
+  ] as const,
 } as const;
 
 export const MEDIA = {
@@ -38,51 +106,42 @@ export const MEDIA = {
 } as const;
 
 export const TRUST_ITEMS = [
-  'Atendimento em várias regiões',
-  'Plataforma Online 24h',
-  'Especialistas em Simples Nacional',
-  'Suporte Humano (Seg a Sex)',
+  `★ ${SITE.googleRating} no Google`,
+  `+${SITE.empresasAtivas} empresas ativas`,
+  `Resposta em até ${SITE.slaRespostaMinutos} minutos`,
+  'Escritório de contabilidade — não é curso',
 ] as const;
 
 export const FUNNEL_STEPS = [
   {
-    title: 'Escolha o serviço',
-    desc: 'Defina se deseja abrir empresa ou mudar de contador. Cada fluxo tem etapas e documentos específicos.',
+    title: 'Escolha seu caminho',
+    desc: 'Troca de contador, abertura de CNPJ ou migração de MEI: você fala com a equipe no WhatsApp e entende valores e prazos sem surpresa.',
   },
   {
-    title: 'Cadastro rápido',
-    desc: 'Preencha o formulário em poucos minutos. Nossa equipe recebe sua solicitação e entra em contato para orientar os próximos passos.',
+    title: 'Envie documentos com segurança',
+    desc: 'Após alinhar o plano, use o portal de integração para mandar tudo digitalmente, com orientação da equipe em cada etapa.',
   },
   {
-    title: 'Análise e ativação',
-    desc: 'Validamos se o serviço se encaixa no perfil da sua empresa e conduzimos abertura ou transição com acompanhamento próximo.',
-  },
-  {
-    title: 'Use a plataforma',
-    desc: 'Com acesso liberado, você gerencia solicitações, documentos e rotinas contábeis em contabilcontfy.com.br.',
+    title: 'Gerencie com suporte humano',
+    desc: 'Notas, impostos e rotinas na plataforma Contfy, com contador responsável e atendimento por WhatsApp, telefone e e-mail.',
   },
 ] as const;
 
 export const WHY_CONTFY = [
   {
-    icon: 'desktop',
-    title: 'Contabilidade digital de verdade',
-    desc: 'NF-e, impostos, documentos e solicitações em um só lugar — disponível online, quando você precisar.',
+    icon: 'customer-service',
+    title: `Atendimento humano em até ${SITE.slaRespostaMinutos} minutos`,
+    desc: 'Nada de abrir chamado e esperar dias. Você fala direto com nossa equipe no WhatsApp e resolve rápido em horário comercial.',
   },
   {
-    icon: 'customer-service',
-    title: 'Suporte humano no processo',
-    desc: 'Não é só software: você fala com a equipe Contfy por WhatsApp, telefone e e-mail em cada fase do atendimento.',
+    icon: 'desktop',
+    title: 'Tudo em uma plataforma segura',
+    desc: 'Envie documentos, acompanhe guias de impostos e emita notas fiscais online sem papelada perdida.',
   },
   {
     icon: 'file',
-    title: 'Processo transparente',
-    desc: 'Fluxos claros de abertura e mudança de contador, com orientação documental e acompanhamento das etapas legais e fiscais.',
-  },
-  {
-    icon: 'pie-chart',
-    title: 'Foco em Simples Nacional',
-    desc: 'Especialistas em empresas de serviços no Simples, com rotina pensada para quem quer menos burocracia e mais clareza.',
+    title: 'Preços claros desde o primeiro contato',
+    desc: 'Você sabe quanto paga na abertura, na migração de MEI ou na mensalidade — Simples, comércio e fora do Simples com regras explícitas.',
   },
 ] as const;
 
@@ -120,59 +179,96 @@ export interface PlanCard {
   featured?: boolean;
   price?: string;
   priceSuffix?: string;
+  priceDetail?: string;
   description: string;
   benefits: readonly string[];
   ctaLabel: string;
   ctaLink: string;
   ctaType: 'primary' | 'default';
+  ctaWhatsappPreset?: 'troca' | 'abertura' | 'migracaoMei' | 'foraSimples';
 }
 
 export const PLAN_CARDS: readonly PlanCard[] = [
   {
-    id: 'abertura',
-    title: 'Abertura de empresa',
-    description: 'Constituição com suporte completo, do planejamento inicial ao credenciamento para emitir notas.',
-    benefits: [
-      'Orientação sobre CNAE, porte e regime tributário',
-      'Acompanhamento na viabilidade e registro',
-      'Suporte nas inscrições municipal e estadual',
-      'Orientação sobre certificado digital',
-    ],
-    ctaLabel: 'Solicitar abertura',
-    ctaLink: '/abrir-empresa',
-    ctaType: 'default',
-  },
-  {
-    id: 'basico',
-    title: 'Plano Básico',
-    badge: 'Mais popular',
+    id: 'mudanca',
+    title: 'Troca de contador',
+    badge: 'Mais procurado',
     featured: true,
-    price: 'R$ 219,90',
-    priceSuffix: '/mês',
-    description: 'Contabilidade digital para empresa de serviços no Simples Nacional.',
+    price: 'R$ 0',
+    priceSuffix: ' na troca',
+    priceDetail: `+ mensalidade a partir de ${SITE.planoBasicoValor}/mês`,
+    description: 'Prestadores de serviço no Simples Nacional que já têm CNPJ e querem atendimento mais rápido.',
     benefits: [
-      'Até 2 sócios, sem funcionário',
-      'Plataforma online 24h',
-      'Emissão de NF-e e gestão de impostos',
-      'Suporte por WhatsApp, telefone e e-mail',
+      'Migração completa da contabilidade sem custo extra',
+      'Cálculo de impostos e entrega de obrigações mensais',
+      'Plataforma online para documentos e notas fiscais',
+      `Suporte humano via WhatsApp em até ${SITE.slaRespostaMinutos} minutos`,
     ],
-    ctaLabel: 'Contratar agora',
+    ctaLabel: 'Quero trocar de contador',
     ctaLink: '/mudar-contador',
     ctaType: 'primary',
+    ctaWhatsappPreset: 'troca',
   },
   {
-    id: 'mudanca',
-    title: 'Mudança de contador',
-    description: 'Transição segura para a Contfy, com condução da rescisão, transferência e regularização fiscal.',
+    id: 'abertura',
+    title: 'Abertura de empresa (CNPJ novo)',
+    price: SITE.aberturaEmpresaValor,
+    priceSuffix: ' (taxas inclusas)',
+    description: 'Quem vai abrir do zero com orientação para pagar o menor imposto permitido por lei.',
     benefits: [
-      'Comunicação e distrato com contador anterior',
-      'Transferência de responsabilidade técnica',
-      'Check-up fiscal de entrada',
-      'Onboarding na plataforma digital',
+      'Contrato social e registro nos órgãos públicos',
+      'Taxas de registro já inclusas no valor',
+      'Definição de CNAEs e regime tributário ideal',
+      'Certificado digital adquirido à parte pelo cliente',
     ],
-    ctaLabel: 'Mudar de contador',
-    ctaLink: '/mudar-contador',
+    ctaLabel: 'Quero abrir minha empresa',
+    ctaLink: '/abrir-empresa',
     ctaType: 'default',
+    ctaWhatsappPreset: 'abertura',
+  },
+  {
+    id: 'migracao-mei',
+    title: 'Migração MEI → ME / LTDA',
+    price: SITE.migracaoMeiValor,
+    priceSuffix: ' (processo completo)',
+    description: 'Empreendedores que ultrapassaram o limite do MEI ou precisam contratar e ampliar atividades.',
+    benefits: [
+      'Desenquadramento do MEI e alteração para ME ou LTDA',
+      'Atualização na Receita Federal, Estado e Prefeitura',
+      'Transição segura para o Simples Nacional',
+      'Acompanhamento para evitar multas e pendências',
+    ],
+    ctaLabel: 'Migrar meu MEI agora',
+    ctaLink: '/migrar-mei',
+    ctaType: 'default',
+    ctaWhatsappPreset: 'migracaoMei',
+  },
+] as const;
+
+/** Valores e regras exibidos abaixo dos cards de planos (home e /planos). */
+export const PLAN_PRICE_SUPPLEMENTS = [
+  {
+    id: 'funcionario',
+    title: 'Com funcionários',
+    price: 'R$ 55,00',
+    priceSuffix: '/ funcionário / mês',
+    description: 'Adicional transparente sobre a mensalidade do seu plano no Simples Nacional.',
+  },
+  {
+    id: 'comercio-simples',
+    title: 'Comércio no Simples Nacional',
+    price: SITE.mensalidadeComercioSimples,
+    priceSuffix: '/ mês',
+    description:
+      'Mensalidade para operações de comércio enquadradas no Simples Nacional no modelo online, após verificação do perfil da empresa.',
+  },
+  {
+    id: 'fora-simples',
+    title: 'Fora do Simples Nacional',
+    price: SITE.mensalidadeForaSimplesDe,
+    priceSuffix: '/ mês',
+    description:
+      'Lucro Presumido, Lucro Real ou operações que não se enquadram no Simples: mensalidade a partir deste valor, com proposta conforme o porte e a complexidade.',
   },
 ] as const;
 
@@ -265,6 +361,26 @@ export const MUDAR_CONTADOR_FLUXO: readonly ProcessoFluxoStep[] = [
 
 export const FAQ_ITEMS = [
   {
+    q: 'A Contfy é um curso ou uma empresa de contabilidade?',
+    a: `Somos um escritório de contabilidade completo, com contador responsável regularizado e mais de ${SITE.empresasAtivas} empresas ativas. Cuidamos da contabilidade da sua empresa de forma online ou presencial — não vendemos curso.`,
+  },
+  {
+    q: 'Quanto custa para trocar de contador?',
+    a: `Não cobramos nada para transferir sua empresa para a Contfy. Você paga apenas a mensalidade do plano (a partir de ${SITE.planoBasicoValor}/mês para serviços no Simples Nacional).`,
+  },
+  {
+    q: 'O valor de R$ 900 para abrir empresa já inclui tudo?',
+    a: `Sim, ${SITE.aberturaEmpresaValor} incluem honorários e taxas governamentais de abertura. O certificado digital (e-CNPJ/e-CPF) é pago à parte pelo cliente.`,
+  },
+  {
+    q: 'Como envio meus documentos para começar?',
+    a: 'Após alinhar o plano, acesse o portal seguro em atendimento.contfy.com.br/integracao/entrar para enviar tudo digitalmente. Clientes já ativos entram em contabilcontfy.com.br/entrar.',
+  },
+  {
+    q: 'Vocês atendem comércio e empresas fora do Simples Nacional?',
+    a: `Sim. Comércio no Simples Nacional: a partir de ${SITE.mensalidadeComercioSimples}/mês (modelo online, após análise). Fora do Simples: mensalidade a partir de ${SITE.mensalidadeForaSimplesDe}/mês, com proposta sob medida.`,
+  },
+  {
     q: 'Como acesso a plataforma após contratar?',
     a: 'Após o cadastro, você receberá orientações por e-mail. Quando o acesso estiver liberado, entre em contabilcontfy.com.br/entrar com seu e-mail e senha.',
   },
@@ -310,6 +426,10 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'O Plano Básico atende empresas com funcionário?',
-    a: 'O Plano Básico é indicado para empresa de serviços no Simples Nacional, com até 2 sócios e sem funcionário. Para outros perfis, fale com a equipe para avaliarmos a melhor opção.',
+    a: 'O Plano Básico é indicado para empresa de serviços no Simples Nacional, com até 2 sócios e sem funcionário. Há adicional de R$ 55,00 por funcionário/mês. Para outros perfis, fale com a equipe para avaliarmos a melhor opção.',
+  },
+  {
+    q: 'Vocês atendem comércio e empresas fora do Simples Nacional?',
+    a: 'Sim. Para comércio no Simples Nacional, a mensalidade no modelo online é a partir de R$ 350,00/mês, após análise do enquadramento. Para Lucro Presumido, Lucro Real ou empresas fora do Simples, a mensalidade começa em R$ 475,00/mês, com proposta alinhada ao porte da operação.',
   },
 ] as const;

@@ -9,8 +9,7 @@ export interface PageSeo {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_DESCRIPTION =
-  'Abra sua empresa, mude de contador e gerencie NF-e, impostos e documentos na plataforma digital Contfy. Contabilidade online com suporte humano.';
+const DEFAULT_DESCRIPTION = `Contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos. Troca de contador gratuita (mensalidade ${SITE.planoBasicoValor}) e abertura por ${SITE.aberturaEmpresaValor} com taxas inclusas. Nota ${SITE.googleRating} no Google.`;
 
 function homeJsonLd(baseUrl: string): Record<string, unknown>[] {
   return [
@@ -25,6 +24,12 @@ function homeJsonLd(baseUrl: string): Record<string, unknown>[] {
       email: SITE.email,
       areaServed: { '@type': 'Country', name: 'Brasil' },
       description: DEFAULT_DESCRIPTION,
+      priceRange: '$$',
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: String(SITE.googleRating),
+        reviewCount: String(SITE.googleReviewCount),
+      },
     },
     {
       '@context': 'https://schema.org',
@@ -51,7 +56,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
 
   const pages: Record<string, PageSeo> = {
     '/': {
-      title: 'Contfy — Contabilidade Online',
+      title: 'Contfy | Contabilidade Online para Empresas, Abertura de CNPJ e Troca de Contador',
       description: DEFAULT_DESCRIPTION,
       path: '/',
       image: '/assets/site/hero-person.png',
@@ -60,7 +65,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/planos': {
       title: 'Planos e serviços de contabilidade',
       description:
-        'Conheça os planos Contfy: abertura de empresa, mudança de contador e plano básico a partir de R$ 219,90/mês para Simples Nacional.',
+        'Planos Contfy: serviços no Simples a partir de R$ 219,90/mês, comércio no Simples a partir de R$ 350/mês, fora do Simples a partir de R$ 475/mês. Abertura e troca de contador.',
       path: '/planos',
     },
     '/como-funciona': {
@@ -85,8 +90,14 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/mudar-contador': {
       title: 'Mudar de contador',
       description:
-        'Troque de contador com segurança para a Contfy. Transição no Simples Nacional com onboarding e acesso à plataforma digital.',
+        'Troque de contador sem custo de migração para a Contfy. Mensalidade a partir de R$ 219,90/mês no Simples Nacional com suporte humano.',
       path: '/mudar-contador',
+    },
+    '/migrar-mei': {
+      title: 'Migrar MEI para ME ou LTDA',
+      description:
+        `Migração completa de MEI para ME/LTDA por ${SITE.migracaoMeiValor}. Desenquadramento, alteração contratual e Simples Nacional com a Contfy.`,
+      path: '/migrar-mei',
     },
     '/contato': {
       title: 'Contato',

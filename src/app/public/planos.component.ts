@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { PLAN_CARDS } from './site.constants';
+import { Component, AfterViewInit } from '@angular/core';
+import { PLAN_CARDS, PLAN_PRICE_SUPPLEMENTS, SITE } from './site.constants';
+import { SiteAnalyticsService } from './site-analytics.service';
+import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-whatsapp.util';
 
 @Component({
   selector: 'app-planos',
@@ -29,6 +31,7 @@ import { PLAN_CARDS } from './site.constants';
           <div *ngIf="plan.price" class="pub-plan-price">
             {{ plan.price }}<small>{{ plan.priceSuffix }}</small>
           </div>
+          <p *ngIf="plan.priceDetail" class="pub-plan-price-detail">{{ plan.priceDetail }}</p>
           <p class="pub-plan-desc">{{ plan.description }}</p>
           <ul class="pub-plan-benefits">
             <li *ngFor="let benefit of plan.benefits">
@@ -36,10 +39,32 @@ import { PLAN_CARDS } from './site.constants';
               <span>{{ benefit }}</span>
             </li>
           </ul>
-          <button nz-button [nzType]="plan.ctaType" class="pub-plan-cta" [routerLink]="plan.ctaLink">
-            {{ plan.ctaLabel }}
-          </button>
+          <div class="pub-plan-cta-row">
+            <button nz-button [nzType]="plan.ctaType" class="pub-plan-cta" [routerLink]="plan.ctaLink">{{ plan.ctaLabel }}</button>
+            <a
+              *ngIf="plan.ctaWhatsappPreset"
+              class="pub-plan-wa-link"
+              [href]="waUrl(plan.ctaWhatsappPreset)"
+              (click)="onWhatsApp($event, plan.ctaWhatsappPreset)"
+            >Dúvidas? WhatsApp</a>
+          </div>
         </article>
+      </div>
+      <div class="pub-container pub-plan-supplements">
+        <h2 class="pub-plan-supplements-title">Outros perfis e adicionais</h2>
+        <p class="pub-plan-supplements-lead">
+          No <strong>Simples Nacional</strong>: serviços a partir de {{ site.planoBasicoValor }}/mês e comércio a partir de
+          {{ site.mensalidadeComercioSimples }}/mês. Fora do Simples, mensalidade a partir de {{ site.mensalidadeForaSimplesDe }}/mês.
+        </p>
+        <div class="pub-plan-supplements-grid">
+          <article *ngFor="let item of planSupplements" class="pub-plan-supplement-card">
+            <h3>{{ item.title }}</h3>
+            <div class="pub-plan-supplement-price">
+              {{ item.price }}<small>{{ item.priceSuffix }}</small>
+            </div>
+            <p>{{ item.description }}</p>
+          </article>
+        </div>
       </div>
       <div class="pub-container pub-plans-footer">
         <p>Ainda com dúvidas? <a routerLink="/" fragment="faq">Veja o FAQ</a> ou <a routerLink="/contato">fale com a equipe</a>.</p>
@@ -74,6 +99,10 @@ import { PLAN_CARDS } from './site.constants';
     .pub-plan-desc { color: rgba(26,26,46,.72); font-size: .92rem; line-height: 1.5; margin: 0; }
     .pub-plan-price { font-size: 1.85rem; font-weight: 800; color: var(--primary-color); }
     .pub-plan-price small { font-size: .9rem; font-weight: 500; }
+    .pub-plan-price-detail { margin: -4px 0 0; font-size: .88rem; font-weight: 600; color: rgba(26,26,46,.72); }
+    .pub-plan-cta-row { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .pub-plan-wa-link { font-size: .85rem; text-align: center; color: var(--primary-color); text-decoration: none; }
+    .pub-plan-wa-link:hover { text-decoration: underline; }
     .pub-plan-benefits {
       list-style: none;
       margin: 4px 0 8px;
@@ -101,9 +130,72 @@ import { PLAN_CARDS } from './site.constants';
     }
     .pub-plans-footer a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
     .pub-plans-footer a:hover { text-decoration: underline; }
-    @media (max-width: 900px) { .pub-plans-page { grid-template-columns: 1fr; } }
+    .pub-plan-supplements {
+      margin-top: 8px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .pub-plan-supplements-title {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: var(--primary-color);
+    }
+    .pub-plan-supplements-lead {
+      margin: 0 0 18px;
+      max-width: 720px;
+      color: rgba(26,26,46,.72);
+      line-height: 1.55;
+    }
+    .pub-plan-supplements-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .pub-plan-supplement-card {
+      background: #fff;
+      border: 1px solid rgba(11,61,145,.1);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .pub-plan-supplement-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--primary-color);
+    }
+    .pub-plan-supplement-card p {
+      margin: 8px 0 0;
+      font-size: .86rem;
+      line-height: 1.45;
+      color: rgba(26,26,46,.72);
+    }
+    .pub-plan-supplement-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+    .pub-plan-supplement-price small { font-size: .78rem; font-weight: 500; }
+    @media (max-width: 900px) {
+      .pub-plans-page, .pub-plan-supplements-grid { grid-template-columns: 1fr; }
+    }
   `]
 })
-export class PlanosComponent {
+export class PlanosComponent implements AfterViewInit {
+  readonly site = SITE;
   readonly plans = PLAN_CARDS;
+  readonly planSupplements = PLAN_PRICE_SUPPLEMENTS;
+
+  constructor(private readonly analytics: SiteAnalyticsService) {}
+
+  ngAfterViewInit(): void {
+    this.analytics.viewPricingSection();
+  }
+
+  waUrl(preset: WhatsAppPresetKey): string {
+    return buildWhatsAppUrl(WHATSAPP_PRESETS[preset]);
+  }
+
+  onWhatsApp(event: MouseEvent, preset: WhatsAppPresetKey): void {
+    event.preventDefault();
+    this.analytics.clickWhatsApp('planos_page', this.waUrl(preset));
+  }
 }

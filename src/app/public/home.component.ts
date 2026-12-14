@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -9,34 +9,51 @@ import {
   FAQ_ITEMS,
   FUNNEL_STEPS,
   HERO_COPY,
+  HYBRID_ATTENDANCE,
+  JOURNEY_CARDS,
   MEDIA,
   PLAN_CARDS,
+  PLAN_PRICE_SUPPLEMENTS,
   PLATFORM_FEATURES,
   SITE,
   TRUST_ITEMS,
   WHY_CONTFY,
 } from './site.constants';
+import { integracaoEntrarUrl } from './external-links';
+import { LeadFormRapidoComponent } from './lead-form-rapido.component';
+import { SiteAnalyticsService } from './site-analytics.service';
+import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-whatsapp.util';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, NzButtonModule, NzCollapseModule, NzIconModule, NzTagModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    NzButtonModule,
+    NzCollapseModule,
+    NzIconModule,
+    NzTagModule,
+    LeadFormRapidoComponent,
+  ],
   template: `
     <section class="pub-hero pub-reveal">
       <div class="pub-container pub-hero-grid">
         <div>
-          <nz-tag [nzColor]="'blue'">{{ site.tagline }}</nz-tag>
+          <p class="pub-hero-trust">{{ hero.trustLine }}</p>
           <h1>{{ hero.headline }}</h1>
           <p class="pub-lead">{{ hero.lead }}</p>
           <p class="pub-lead-sub">{{ hero.support }}</p>
           <div class="pub-hero-actions">
-            <button nz-button nzType="primary" nzSize="large" routerLink="/abrir-empresa">Abrir minha empresa</button>
-            <button nz-button nzSize="large" routerLink="/mudar-contador">Mudar de contador</button>
-          </div>
-          <div class="pub-hero-tags">
-            <span><i nz-icon nzType="check"></i> Sem burocracia</span>
-            <span><i nz-icon nzType="check"></i> 100% online</span>
-            <span><i nz-icon nzType="check"></i> Suporte humano</span>
+            <a
+              nz-button
+              nzType="primary"
+              nzSize="large"
+              class="pub-btn-wa pub-link-btn"
+              [href]="heroWhatsAppUrl"
+              (click)="onWhatsApp($event, 'hero')"
+            >Falar com especialista no WhatsApp</a>
+            <button nz-button nzSize="large" routerLink="/" fragment="planos">Ver planos e valores</button>
           </div>
         </div>
         <div class="pub-hero-visual" aria-hidden="true">
@@ -54,13 +71,43 @@ import {
       </div>
     </section>
 
+    <section id="objetivo" class="pub-section pub-section-alt pub-reveal">
+      <div class="pub-container">
+        <div class="pub-section-intro pub-section-intro--center">
+          <h2>Escolha seu objetivo</h2>
+          <p class="pub-section-lead">Triagem rápida — clique no caminho que combina com o momento da sua empresa.</p>
+        </div>
+        <div class="pub-journeys">
+          <article *ngFor="let j of journeys" class="pub-journey-card">
+            <h3>{{ j.title }}</h3>
+            <p>{{ j.desc }}</p>
+            <div class="pub-journey-actions">
+              <a
+                nz-button
+                nzType="primary"
+                class="pub-link-btn pub-btn-wa"
+                [href]="waUrl(j.whatsappPreset)"
+                (click)="onJourneyWa($event, j.id, j.whatsappPreset)"
+              >{{ j.ctaLabel }}</a>
+              <a *ngIf="j.route" nz-button class="pub-link-btn" [routerLink]="j.route">Formulário online</a>
+              <a
+                *ngIf="j.portalHint"
+                class="pub-journey-portal"
+                [href]="integracaoUrl"
+                (click)="onPortal('journey_' + j.id)"
+              >{{ j.portalHint }}</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section id="como-funciona" class="pub-section pub-reveal">
       <div class="pub-container">
         <div class="pub-section-intro">
-          <h2>Como funciona o atendimento</h2>
+          <h2>Como funciona na prática</h2>
           <p class="pub-section-lead">
-            Antes de escolher um plano, entenda o caminho: você solicita online, a Contfy analisa seu perfil
-            e conduz abertura ou mudança de contador até o acesso à plataforma.
+            Plataforma segura e atendimento humano no mesmo fluxo — do primeiro contato à rotina contábil.
           </p>
         </div>
         <div class="pub-steps pub-steps-compact">
@@ -80,11 +127,8 @@ import {
     <section id="por-que-contfy" class="pub-section pub-section-alt pub-reveal">
       <div class="pub-container">
         <div class="pub-section-intro">
-          <h2>Por que escolher a Contfy</h2>
-          <p class="pub-section-lead">
-            Combinamos plataforma digital com acompanhamento de especialistas — para você ganhar clareza,
-            agilidade e segurança na rotina contábil.
-          </p>
+          <h2>Por que a Contfy?</h2>
+          <p class="pub-section-lead">Diferenciais reais para quem quer contabilidade online sem abrir mão de gente do outro lado.</p>
         </div>
         <div class="pub-why-grid">
           <article *ngFor="let item of whyItems" class="pub-why-card">
@@ -126,10 +170,9 @@ import {
     <section id="planos" class="pub-section pub-section-alt pub-reveal">
       <div class="pub-container">
         <div class="pub-section-intro pub-section-intro--center">
-          <h2>Planos e serviços</h2>
+          <h2>Planos e valores transparentes</h2>
           <p class="pub-section-lead">
-            Depois de conhecer como trabalhamos, escolha o serviço ideal para o momento da sua empresa.
-            Todos incluem acompanhamento da equipe Contfy.
+            Preços reais para troca, abertura e migração de MEI. Comércio no Simples e fora do Simples nas regras abaixo.
           </p>
         </div>
         <div class="pub-plans">
@@ -143,6 +186,7 @@ import {
             <div *ngIf="plan.price" class="pub-plan-price">
               {{ plan.price }}<small>{{ plan.priceSuffix }}</small>
             </div>
+            <p *ngIf="plan.priceDetail" class="pub-plan-price-detail">{{ plan.priceDetail }}</p>
             <p class="pub-plan-desc">{{ plan.description }}</p>
             <ul class="pub-plan-benefits">
               <li *ngFor="let benefit of plan.benefits">
@@ -150,14 +194,69 @@ import {
                 <span>{{ benefit }}</span>
               </li>
             </ul>
-            <button
-              nz-button
-              [nzType]="plan.ctaType"
-              class="pub-plan-cta"
-              [routerLink]="plan.ctaLink"
-            >{{ plan.ctaLabel }}</button>
+            <div class="pub-plan-cta-row">
+              <button nz-button [nzType]="plan.ctaType" class="pub-plan-cta" [routerLink]="plan.ctaLink">{{ plan.ctaLabel }}</button>
+              <a
+                *ngIf="plan.ctaWhatsappPreset"
+                class="pub-plan-wa-link"
+                [href]="waUrl(plan.ctaWhatsappPreset)"
+                (click)="onWhatsApp($event, 'plano_' + plan.id, plan.ctaWhatsappPreset)"
+              >Dúvidas? WhatsApp</a>
+            </div>
           </article>
         </div>
+        <div class="pub-plan-supplements">
+          <h3 class="pub-plan-supplements-title">Outros perfis e adicionais</h3>
+          <p class="pub-plan-supplements-lead">
+            Valores no <strong>Simples Nacional</strong> para serviços ({{ site.planoBasicoValor }}/mês), comércio e adicionais;
+            fora do Simples, mensalidade a partir de {{ site.mensalidadeForaSimplesDe }}/mês.
+          </p>
+          <div class="pub-plan-supplements-grid">
+            <article *ngFor="let item of planSupplements" class="pub-plan-supplement-card">
+              <strong>{{ item.title }}</strong>
+              <div class="pub-plan-supplement-price">
+                {{ item.price }}<small>{{ item.priceSuffix }}</small>
+              </div>
+              <p>{{ item.description }}</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modelo-hibrido" class="pub-section pub-reveal">
+      <div class="pub-container">
+        <div class="pub-section-intro">
+          <h2>{{ hybrid.title }}</h2>
+          <p class="pub-section-lead">{{ hybrid.lead }}</p>
+        </div>
+        <div class="pub-hybrid-grid">
+          <article class="pub-hybrid-card">
+            <h3>{{ hybrid.onlineTitle }}</h3>
+            <ul>
+              <li *ngFor="let line of hybrid.onlineItems">{{ line }}</li>
+            </ul>
+            <a nz-button nzType="primary" class="pub-link-btn" [href]="integracaoUrl" (click)="onPortal('hybrid_online')">Portal de integração</a>
+          </article>
+          <article class="pub-hybrid-card pub-hybrid-card--alt">
+            <h3>{{ hybrid.consultivaTitle }}</h3>
+            <ul>
+              <li *ngFor="let line of hybrid.consultivaItems">{{ line }}</li>
+            </ul>
+            <a
+              nz-button
+              class="pub-link-btn"
+              [href]="waUrl('foraSimples')"
+              (click)="onWhatsApp($event, 'hybrid_consultiva', 'foraSimples')"
+            >Solicitar proposta personalizada</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato-rapido" class="pub-section pub-section-alt pub-reveal">
+      <div class="pub-container">
+        <app-lead-form-rapido />
       </div>
     </section>
 
@@ -179,11 +278,11 @@ import {
 
     <section class="pub-cta-band pub-reveal">
       <div class="pub-container pub-cta-inner">
-        <h2>Pronto para simplificar sua contabilidade?</h2>
-        <p>Fale com a equipe Contfy ou comece sua solicitação online agora mesmo.</p>
+        <h2>Pronto para contar com a Contfy?</h2>
+        <p>WhatsApp em minutos, valores claros e portal para documentos quando você já estiver conosco.</p>
         <div class="pub-hero-actions pub-cta-actions">
-          <button nz-button nzType="primary" nzSize="large" routerLink="/abrir-empresa">Começar agora</button>
-          <a nz-button nzSize="large" [href]="whatsappUrl" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          <a nz-button nzType="primary" nzSize="large" class="pub-link-btn pub-btn-wa" [href]="heroWhatsAppUrl" (click)="onWhatsApp($event, 'cta_band')">Falar no WhatsApp</a>
+          <a nz-button nzSize="large" class="pub-link-btn" [href]="integracaoUrl" (click)="onPortal('cta_band')">Enviar documentos</a>
         </div>
       </div>
     </section>
@@ -203,12 +302,23 @@ import {
       align-items: center;
       width: 100%;
     }
+    .pub-hero-trust {
+      margin: 0 0 10px;
+      font-size: .9rem;
+      font-weight: 600;
+      color: rgba(26, 26, 46, .78);
+    }
     .pub-hero h1 {
       font-size: clamp(1.85rem, 4vw, 2.55rem);
       line-height: 1.12;
-      margin: 12px 0 10px;
+      margin: 0 0 10px;
       color: var(--primary-color);
     }
+    .pub-btn-wa {
+      background: #25d366 !important;
+      border-color: #25d366 !important;
+    }
+    .pub-link-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .pub-lead {
       color: rgba(26, 26, 46, .78);
       font-size: 1.06rem;
@@ -314,7 +424,7 @@ import {
     .pub-link-btn { text-decoration: none; display: inline-flex; align-items: center; }
     .pub-why-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
     .pub-why-card {
@@ -364,7 +474,47 @@ import {
       object-position: center 22%;
       display: block;
     }
-    .pub-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .pub-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .pub-journeys {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .pub-journey-card {
+      background: #fff;
+      border: 1px solid rgba(11, 61, 145, .1);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pub-journey-card h3 { margin: 0; font-size: 1.05rem; color: var(--primary-color); }
+    .pub-journey-card p { margin: 0; font-size: .9rem; line-height: 1.5; color: rgba(26, 26, 46, .72); flex: 1; }
+    .pub-journey-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+    .pub-journey-actions .pub-link-btn { min-height: 48px; width: 100%; }
+    .pub-journey-portal {
+      font-size: .82rem;
+      color: var(--primary-color);
+      text-align: center;
+      text-decoration: none;
+    }
+    .pub-journey-portal:hover { text-decoration: underline; }
+    .pub-hybrid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .pub-hybrid-card {
+      background: #fff;
+      border: 1px solid rgba(11, 61, 145, .1);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .pub-hybrid-card--alt { background: #f8fbff; }
+    .pub-hybrid-card h3 { margin: 0 0 12px; color: var(--primary-color); }
+    .pub-hybrid-card ul { margin: 0 0 16px; padding-left: 1.1rem; color: rgba(26, 26, 46, .78); line-height: 1.55; }
+    .pub-hybrid-card .pub-link-btn { min-height: 48px; }
     .pub-step {
       background: #fff;
       border: 1px solid rgba(11, 61, 145, .1);
@@ -417,6 +567,20 @@ import {
     .pub-plan-desc { color: rgba(26, 26, 46, .72); font-size: .92rem; line-height: 1.5; margin: 0; }
     .pub-plan-price { font-size: 1.85rem; font-weight: 800; color: var(--primary-color); line-height: 1; }
     .pub-plan-price small { font-size: .9rem; font-weight: 500; }
+    .pub-plan-price-detail {
+      margin: -4px 0 0;
+      font-size: .88rem;
+      font-weight: 600;
+      color: rgba(26, 26, 46, .72);
+    }
+    .pub-plan-cta-row { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .pub-plan-wa-link {
+      font-size: .85rem;
+      text-align: center;
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+    .pub-plan-wa-link:hover { text-decoration: underline; }
     .pub-plan-benefits {
       list-style: none;
       margin: 4px 0 8px;
@@ -436,6 +600,51 @@ import {
     }
     .pub-plan-benefits i { color: var(--primary-color); margin-top: 3px; flex-shrink: 0; font-size: .85rem; }
     .pub-plan-cta { margin-top: auto; }
+    .pub-plan-supplements {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(11, 61, 145, .12);
+    }
+    .pub-plan-supplements-title {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: var(--primary-color);
+    }
+    .pub-plan-supplements-lead {
+      margin: 0 0 18px;
+      max-width: 720px;
+      color: rgba(26, 26, 46, .72);
+      line-height: 1.55;
+      font-size: .95rem;
+    }
+    .pub-plan-supplements-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .pub-plan-supplement-card {
+      background: #fff;
+      border: 1px solid rgba(11, 61, 145, .1);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pub-plan-supplement-card strong { color: var(--primary-color); font-size: .95rem; }
+    .pub-plan-supplement-card p {
+      margin: 0;
+      font-size: .86rem;
+      line-height: 1.45;
+      color: rgba(26, 26, 46, .72);
+    }
+    .pub-plan-supplement-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1.1;
+    }
+    .pub-plan-supplement-price small { font-size: .78rem; font-weight: 500; }
     .pub-cta-band {
       background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
       color: #fff;
@@ -448,7 +657,7 @@ import {
     .pub-faq { max-width: 800px; }
     @media (max-width: 900px) {
       .pub-hero { padding: 28px 0 22px; }
-      .pub-hero-grid, .pub-features, .pub-plans, .pub-platform-grid, .pub-why-grid { grid-template-columns: 1fr; }
+      .pub-hero-grid, .pub-features, .pub-plans, .pub-journeys, .pub-hybrid-grid, .pub-plan-supplements-grid, .pub-platform-grid, .pub-why-grid { grid-template-columns: 1fr; }
       .pub-hero-visual { justify-content: center; }
       .pub-hero-frame { max-width: 400px; max-height: 320px; margin: 0 auto; }
       .pub-platform-visual { order: -1; }
@@ -465,15 +674,56 @@ import {
     }
   `]
 })
-export class HomeComponent {
+export class HomeComponent implements AfterViewInit {
   readonly site = SITE;
   readonly media = MEDIA;
   readonly hero = HERO_COPY;
   readonly trustItems = TRUST_ITEMS;
+  readonly journeys = JOURNEY_CARDS;
+  readonly hybrid = HYBRID_ATTENDANCE;
   readonly funnelSteps = FUNNEL_STEPS;
   readonly whyItems = WHY_CONTFY;
   readonly features = PLATFORM_FEATURES;
   readonly plans = PLAN_CARDS;
+  readonly planSupplements = PLAN_PRICE_SUPPLEMENTS;
   readonly faq = FAQ_ITEMS;
-  readonly whatsappUrl = `https://wa.me/${SITE.whatsapp}`;
+  readonly heroWhatsAppUrl = buildWhatsAppUrl();
+  readonly integracaoUrl = integracaoEntrarUrl;
+
+  constructor(private readonly analytics: SiteAnalyticsService) {}
+
+  ngAfterViewInit(): void {
+    const el = document.getElementById('planos');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          this.analytics.viewPricingSection();
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    obs.observe(el);
+  }
+
+  waUrl(preset: WhatsAppPresetKey): string {
+    return buildWhatsAppUrl(WHATSAPP_PRESETS[preset]);
+  }
+
+  onWhatsApp(event: MouseEvent, placement: string, preset?: WhatsAppPresetKey): void {
+    event.preventDefault();
+    const url = preset ? this.waUrl(preset) : this.heroWhatsAppUrl;
+    this.analytics.clickWhatsApp(placement, url);
+  }
+
+  onJourneyWa(event: MouseEvent, journeyId: string, preset: WhatsAppPresetKey): void {
+    event.preventDefault();
+    this.analytics.selectJourneyCard(journeyId);
+    this.analytics.clickWhatsApp(`journey_${journeyId}`, this.waUrl(preset));
+  }
+
+  onPortal(placement: string): void {
+    this.analytics.clickClientPortal(placement);
+  }
 }
