@@ -60,7 +60,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/planos': {
       title: 'Planos e serviços de contabilidade',
       description:
-        'Conheça os planos Contfy: abertura de empresa, mudança de contador e plano básico a partir de R$ 199,90/mês para Simples Nacional.',
+        'Conheça os planos Contfy: abertura de empresa, mudança de contador e plano básico a partir de R$ 219,90/mês para Simples Nacional.',
       path: '/planos',
     },
     '/como-funciona': {

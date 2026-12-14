@@ -5,7 +5,7 @@ export const SITE = {
   whatsappDisplay: '(11) 91047-3458',
   email: 'contato@contfy.com.br',
   atendimentoHorario: 'Segunda a sexta, em horário comercial',
-  planoBasicoValor: 'R$ 199,90',
+  planoBasicoValor: 'R$ 219,90',
   copyrightYear: 2026,
   /** URL de embed (YouTube/Vimeo). Vazio exibe poster até o vídeo ser publicado. */
   platformDemoVideoEmbedUrl: 'https://www.youtube.com/embed/L3MGj3J8c88',
@@ -147,7 +147,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     title: 'Plano Básico',
     badge: 'Mais popular',
     featured: true,
-    price: 'R$ 199,90',
+    price: 'R$ 219,90',
     priceSuffix: '/mês',
     description: 'Contabilidade digital para empresa de serviços no Simples Nacional.',
     benefits: [
