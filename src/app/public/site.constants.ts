@@ -10,8 +10,11 @@ export const SITE = {
   /** Textos de mensalidade sempre com “a partir de”. */
   mensalidadeServicosMensal: 'a partir de R$ 219,90/mês',
   mensalidadeComercioMensal: 'a partir de R$ 350,00/mês',
-  mensalidadeForaSimplesMensal: 'a partir de R$ 475,00/mês',
+  /** Fora do Simples: sem valor público — apenas orçamento personalizado. */
+  foraSimplesPrecificacao: 'Orçamento personalizado',
   adicionalFuncionarioMensal: 'a partir de R$ 55,00/funcionário/mês',
+  /** URL do perfil Google (avaliações). Vazio = não exibe link no site. */
+  googleBusinessProfileUrl: '',
   aberturaEmpresaValor: 'R$ 900,00',
   migracaoMeiValor: 'R$ 1.200,00',
   googleRating: 4.8,
@@ -33,11 +36,13 @@ export const LEAD_WHATSAPP = {
 
 export const HERO_COPY = {
   trustLine: `★ ${SITE.googleRating} no Google (${SITE.googleReviewCount} avaliações) • +${SITE.empresasAtivas} empresas ativas`,
-  headline: `Contabilidade online com suporte humano de verdade em até ${SITE.slaRespostaMinutos} minutos.`,
+  headline: `Escritório de contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos.`,
+  headlineVariantB: `Troque de contador grátis e pague ${SITE.mensalidadeServicosMensal} com suporte humano em ${SITE.slaRespostaMinutos} min.`,
   lead:
-    'Abra sua empresa, troque de contador sem pagar taxa de adesão ou gerencie notas fiscais e impostos em uma plataforma simples e segura — sem robôs travando o seu atendimento.',
+    'Abra empresa, troque de contador sem taxa de migração ou organize notas e impostos na plataforma Contfy — com contador responsável e atendimento real no WhatsApp.',
+  clarityLine: 'Não somos curso nem software sozinho: somos contabilidade de verdade.',
   support:
-    'Somos escritório de contabilidade com contador responsável, não curso nem software sozinho. Dúvidas no WhatsApp; já fechou conosco? Envie documentos pelo portal de integração.',
+    'Dúvidas no WhatsApp (11) 91047-3458. Já fechou conosco? Envie documentos em atendimento.contfy.com.br/integracao/entrar.',
 } as const;
 
 export interface JourneyCard {
@@ -62,7 +67,7 @@ export const JOURNEY_CARDS: readonly JourneyCard[] = [
   {
     id: 'abertura',
     title: 'Quero abrir minha empresa',
-    desc: 'Pacote de R$ 900 com taxas governamentais inclusas.',
+    desc: `Pacote de ${SITE.aberturaEmpresaValor} com taxas governamentais inclusas.`,
     ctaLabel: 'Falar sobre abertura',
     whatsappPreset: 'abertura',
     route: '/abrir-empresa',
@@ -70,7 +75,7 @@ export const JOURNEY_CARDS: readonly JourneyCard[] = [
   {
     id: 'mei',
     title: 'Sou MEI e quero virar ME',
-    desc: 'Processo completo por R$ 1.200 com regularização segura.',
+    desc: `Processo completo por ${SITE.migracaoMeiValor} com regularização segura.`,
     ctaLabel: 'Migrar meu MEI',
     whatsappPreset: 'migracaoMei',
     route: '/migrar-mei',
@@ -89,9 +94,9 @@ export const HYBRID_ATTENDANCE = {
   ] as const,
   consultivaTitle: 'Contabilidade consultiva / presencial',
   consultivaItems: [
-    `Mensalidade ${SITE.mensalidadeForaSimplesMensal}`,
+    SITE.foraSimplesPrecificacao,
     'Lucro Presumido, Lucro Real e operações mais complexas',
-    'Proposta personalizada conforme porte e regime',
+    'Contabilidade tradicional ou presencial conforme porte e regime',
   ] as const,
 } as const;
 
@@ -265,10 +270,10 @@ export const PLAN_PRICE_SUPPLEMENTS = [
   {
     id: 'fora-simples',
     title: 'Fora do Simples Nacional',
-    price: SITE.mensalidadeForaSimplesMensal,
+    price: SITE.foraSimplesPrecificacao,
     priceSuffix: '',
     description:
-      'Lucro Presumido, Lucro Real ou operações que não se enquadram no Simples: mensalidade a partir deste valor, com proposta conforme o porte e a complexidade.',
+      'Lucro Presumido, Lucro Real ou operações que não se enquadram no Simples: contabilidade tradicional com proposta personalizada — fale conosco no WhatsApp.',
   },
 ] as const;
 
@@ -378,7 +383,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Vocês atendem comércio e empresas fora do Simples Nacional?',
-    a: `Sim. Comércio no Simples Nacional: ${SITE.mensalidadeComercioMensal} (modelo online, após análise). Fora do Simples: ${SITE.mensalidadeForaSimplesMensal}, com proposta sob medida.`,
+    a: `Sim. Comércio no Simples Nacional: ${SITE.mensalidadeComercioMensal} (modelo online, após análise). Fora do Simples: ${SITE.foraSimplesPrecificacao} no modelo de contabilidade tradicional.`,
   },
   {
     q: 'Como acesso a plataforma após contratar?',

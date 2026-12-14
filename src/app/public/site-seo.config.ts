@@ -9,7 +9,7 @@ export interface PageSeo {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_DESCRIPTION = `Contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos. Troca de contador gratuita (mensalidade ${SITE.mensalidadeServicosMensal}) e abertura por ${SITE.aberturaEmpresaValor} com taxas inclusas. Nota ${SITE.googleRating} no Google.`;
+const DEFAULT_DESCRIPTION = `Escritório de contabilidade online com suporte humano em até ${SITE.slaRespostaMinutos} minutos. Troca de contador sem taxa de migração (${SITE.mensalidadeServicosMensal}). Abertura ${SITE.aberturaEmpresaValor} com taxas inclusas. ★ ${SITE.googleRating} no Google. Não somos curso.`;
 
 function homeJsonLd(baseUrl: string): Record<string, unknown>[] {
   return [
@@ -56,7 +56,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
 
   const pages: Record<string, PageSeo> = {
     '/': {
-      title: 'Contfy | Contabilidade Online para Empresas, Abertura de CNPJ e Troca de Contador',
+      title: 'Contfy | Escritório de Contabilidade Online — Abertura de CNPJ e Troca de Contador',
       description: DEFAULT_DESCRIPTION,
       path: '/',
       image: '/assets/site/hero-person.png',
@@ -65,7 +65,7 @@ export function getSeoForPath(path: string, baseUrl: string): PageSeo {
     '/planos': {
       title: 'Planos e serviços de contabilidade',
       description:
-        `Planos Contfy: serviços Simples ${SITE.mensalidadeServicosMensal}, comércio ${SITE.mensalidadeComercioMensal}, fora do Simples ${SITE.mensalidadeForaSimplesMensal}. Abertura e troca de contador.`,
+        `Planos Contfy: serviços ${SITE.mensalidadeServicosMensal}, comércio Simples ${SITE.mensalidadeComercioMensal}, fora do Simples com orçamento personalizado. Abertura e troca de contador.`,
       path: '/planos',
     },
     '/como-funciona': {

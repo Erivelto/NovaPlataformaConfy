@@ -45,7 +45,7 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
               *ngIf="plan.ctaWhatsappPreset"
               class="pub-plan-wa-link"
               [href]="waUrl(plan.ctaWhatsappPreset)"
-              (click)="onWhatsApp($event, plan.ctaWhatsappPreset)"
+              (click)="onWhatsAppPreset($event, plan.ctaWhatsappPreset!, 'planos_' + plan.id)"
             >Dúvidas? WhatsApp</a>
           </div>
         </article>
@@ -54,7 +54,7 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
         <h2 class="pub-plan-supplements-title">Outros perfis e adicionais</h2>
         <p class="pub-plan-supplements-lead">
           No <strong>Simples Nacional</strong>: serviços {{ site.mensalidadeServicosMensal }}, comércio
-          {{ site.mensalidadeComercioMensal }}. Fora do Simples: {{ site.mensalidadeForaSimplesMensal }}.
+          {{ site.mensalidadeComercioMensal }}. Fora do Simples: {{ site.foraSimplesPrecificacao }}.
         </p>
         <div class="pub-plan-supplements-grid">
           <article *ngFor="let item of planSupplements" class="pub-plan-supplement-card">
@@ -63,6 +63,12 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
               {{ item.price }}<small>{{ item.priceSuffix }}</small>
             </div>
             <p>{{ item.description }}</p>
+            <a
+              *ngIf="item.id === 'fora-simples'"
+              class="pub-plan-wa-link"
+              [href]="waUrl('foraSimples')"
+              (click)="onWhatsAppPreset($event, 'foraSimples', 'planos_fora_simples')"
+            >Solicitar orçamento no WhatsApp</a>
           </article>
         </div>
       </div>
@@ -194,8 +200,8 @@ export class PlanosComponent implements AfterViewInit {
     return buildWhatsAppUrl(WHATSAPP_PRESETS[preset]);
   }
 
-  onWhatsApp(event: MouseEvent, preset: WhatsAppPresetKey): void {
+  onWhatsAppPreset(event: MouseEvent, preset: WhatsAppPresetKey, placement: string): void {
     event.preventDefault();
-    this.analytics.clickWhatsApp('planos_page', this.waUrl(preset));
+    this.analytics.clickWhatsApp(placement, this.waUrl(preset));
   }
 }

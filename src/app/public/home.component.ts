@@ -22,6 +22,7 @@ import {
 import { integracaoEntrarUrl } from './external-links';
 import { LeadFormRapidoComponent } from './lead-form-rapido.component';
 import { SiteAnalyticsService } from './site-analytics.service';
+import { SiteAbService } from './site-ab.service';
 import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-whatsapp.util';
 
 @Component({
@@ -40,9 +41,19 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
     <section class="pub-hero pub-reveal">
       <div class="pub-container pub-hero-grid">
         <div>
-          <p class="pub-hero-trust">{{ hero.trustLine }}</p>
-          <h1>{{ hero.headline }}</h1>
+          <p class="pub-hero-trust">
+            {{ hero.trustLine }}
+            <a
+              *ngIf="site.googleBusinessProfileUrl"
+              class="pub-hero-trust-link"
+              [href]="site.googleBusinessProfileUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Ver avaliações no Google</a>
+          </p>
+          <h1>{{ heroHeadline }}</h1>
           <p class="pub-lead">{{ hero.lead }}</p>
+          <p class="pub-hero-clarity">{{ hero.clarityLine }}</p>
           <p class="pub-lead-sub">{{ hero.support }}</p>
           <div class="pub-hero-actions">
             <a
@@ -51,7 +62,7 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
               nzSize="large"
               class="pub-btn-wa pub-link-btn"
               [href]="heroWhatsAppUrl"
-              (click)="onWhatsApp($event, 'hero')"
+              (click)="onHeroWhatsApp($event)"
             >Falar com especialista no WhatsApp</a>
             <button nz-button nzSize="large" routerLink="/" fragment="planos">Ver planos e valores</button>
           </div>
@@ -209,7 +220,7 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
           <h3 class="pub-plan-supplements-title">Outros perfis e adicionais</h3>
           <p class="pub-plan-supplements-lead">
             Valores no <strong>Simples Nacional</strong>: serviços {{ site.mensalidadeServicosMensal }}, comércio
-            {{ site.mensalidadeComercioMensal }}; fora do Simples, {{ site.mensalidadeForaSimplesMensal }}.
+            {{ site.mensalidadeComercioMensal }}. Fora do Simples: {{ site.foraSimplesPrecificacao }}.
           </p>
           <div class="pub-plan-supplements-grid">
             <article *ngFor="let item of planSupplements" class="pub-plan-supplement-card">
@@ -218,6 +229,12 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
                 {{ item.price }}<small>{{ item.priceSuffix }}</small>
               </div>
               <p>{{ item.description }}</p>
+              <a
+                *ngIf="item.id === 'fora-simples'"
+                class="pub-plan-wa-link"
+                [href]="waUrl('foraSimples')"
+                (click)="onWhatsApp($event, 'plano_fora_simples', 'foraSimples')"
+              >Solicitar orçamento no WhatsApp</a>
             </article>
           </div>
         </div>
@@ -286,6 +303,16 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
         </div>
       </div>
     </section>
+
+    <div class="pub-wa-chooser-backdrop" *ngIf="waChooserOpen" (click)="waChooserOpen = false" role="dialog" aria-modal="true">
+      <div class="pub-wa-chooser" (click)="$event.stopPropagation()">
+        <strong>O que você precisa?</strong>
+        <p>Escolha uma opção para abrir o WhatsApp com a mensagem certa.</p>
+        <button nz-button nzType="primary" type="button" class="pub-btn-wa" (click)="confirmWaChooser('troca')">Já tenho CNPJ</button>
+        <button nz-button type="button" (click)="confirmWaChooser('abertura')">Quero abrir CNPJ</button>
+        <button nz-button nzType="link" type="button" (click)="waChooserOpen = false">Cancelar</button>
+      </div>
+    </div>
   `,
   styles: [`
     .pub-container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
@@ -308,6 +335,40 @@ import { buildWhatsAppUrl, WHATSAPP_PRESETS, WhatsAppPresetKey } from './site-wh
       font-weight: 600;
       color: rgba(26, 26, 46, .78);
     }
+    .pub-hero-trust-link {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: .85rem;
+      color: var(--primary-color);
+    }
+    .pub-hero-clarity {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      font-weight: 600;
+      color: rgba(26, 26, 46, .85);
+      max-width: 580px;
+    }
+    .pub-wa-chooser-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(11, 31, 63, .45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pub-wa-chooser {
+      width: min(400px, 100%);
+      background: #fff;
+      border-radius: 14px 14px 0 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pub-wa-chooser p { margin: 0; font-size: .9rem; color: rgba(26, 26, 46, .72); }
+    .pub-wa-chooser button { min-height: 48px; }
     .pub-hero h1 {
       font-size: clamp(1.85rem, 4vw, 2.55rem);
       line-height: 1.12;
@@ -689,8 +750,15 @@ export class HomeComponent implements AfterViewInit {
   readonly faq = FAQ_ITEMS;
   readonly heroWhatsAppUrl = buildWhatsAppUrl();
   readonly integracaoUrl = integracaoEntrarUrl;
+  readonly heroHeadline: string;
+  waChooserOpen = false;
 
-  constructor(private readonly analytics: SiteAnalyticsService) {}
+  constructor(
+    private readonly analytics: SiteAnalyticsService,
+    private readonly ab: SiteAbService,
+  ) {
+    this.heroHeadline = this.ab.heroHeadline();
+  }
 
   ngAfterViewInit(): void {
     const el = document.getElementById('planos');
@@ -711,10 +779,34 @@ export class HomeComponent implements AfterViewInit {
     return buildWhatsAppUrl(WHATSAPP_PRESETS[preset]);
   }
 
-  onWhatsApp(event: MouseEvent, placement: string, preset?: WhatsAppPresetKey): void {
+  onHeroWhatsApp(event: MouseEvent): void {
+    event.preventDefault();
+    if (this.ab.useWhatsAppSelector()) {
+      this.waChooserOpen = true;
+      return;
+    }
+    this.onWhatsApp(event, 'hero', undefined, true);
+  }
+
+  confirmWaChooser(preset: 'troca' | 'abertura'): void {
+    this.waChooserOpen = false;
+    const url = this.waUrl(preset);
+    this.analytics.clickWhatsApp('hero_selector', url, false, {
+      hero_variant: this.ab.heroVariant,
+      wa_choice: preset,
+    });
+  }
+
+  onWhatsApp(
+    event: MouseEvent,
+    placement: string,
+    preset?: WhatsAppPresetKey,
+    isHero = false,
+  ): void {
     event.preventDefault();
     const url = preset ? this.waUrl(preset) : this.heroWhatsAppUrl;
-    this.analytics.clickWhatsApp(placement, url);
+    const extra = isHero || placement.startsWith('hero') ? { hero_variant: this.ab.heroVariant } : undefined;
+    this.analytics.clickWhatsApp(placement, url, false, extra);
   }
 
   onJourneyWa(event: MouseEvent, journeyId: string, preset: WhatsAppPresetKey): void {

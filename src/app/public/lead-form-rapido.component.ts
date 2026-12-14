@@ -28,7 +28,7 @@ import { SiteAnalyticsService } from './site-analytics.service';
   template: `
     <div class="pub-lead-form">
       <h2>Prefere que a gente te chame?</h2>
-      <p class="pub-lead-form-sub">Receba contato em até 5 minutos em horário comercial.</p>
+      <p class="pub-lead-form-sub">Retorno em até 5 minutos em horário comercial — a equipe fala com você no WhatsApp informado.</p>
       <nz-alert *ngIf="erro" nzType="error" [nzMessage]="erro" nzShowIcon style="margin-bottom:12px"></nz-alert>
       <form nz-form nzLayout="vertical" (ngSubmit)="enviar()">
         <nz-form-item>
@@ -72,7 +72,7 @@ import { SiteAnalyticsService } from './site-analytics.service';
           </nz-form-control>
         </nz-form-item>
         <button nz-button nzType="primary" type="submit" [nzLoading]="enviando" class="pub-lead-form-btn">
-          Solicitar contato no WhatsApp
+          Solicitar contato
         </button>
         <p class="pub-lead-form-privacy">Seus dados estão seguros. Atendimento humano, sem spam.</p>
       </form>

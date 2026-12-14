@@ -10,7 +10,7 @@ export const WHATSAPP_PRESETS = {
 
 export type WhatsAppPresetKey = keyof typeof WHATSAPP_PRESETS;
 
-export function buildWhatsAppUrl(text?: string): string {
+export function buildWhatsAppUrl(text?: string, _placement?: string): string {
   const message = text ?? WHATSAPP_PRESETS.geral;
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
 }

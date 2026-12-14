@@ -35,6 +35,12 @@ export class ContratacaoSucessoComponent implements OnInit {
 
   ngOnInit(): void {
     const email = this.route.snapshot.queryParamMap.get('email');
+    const whatsapp = this.route.snapshot.queryParamMap.get('whatsapp');
+    if (whatsapp === '1') {
+      this.subtitulo =
+        'Recebemos seus dados. Em breve nossa equipe entrará em contato no WhatsApp informado, em horário comercial.';
+      return;
+    }
     if (email) {
       this.subtitulo = `Recebemos sua solicitação para ${email}. Quando seu acesso estiver liberado, use o botão Já sou cliente em contabilcontfy.com.br.`;
     }

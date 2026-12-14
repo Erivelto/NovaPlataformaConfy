@@ -14,8 +14,13 @@ export class SiteAnalyticsService {
     window.gtag('event', name, params ?? {});
   }
 
-  clickWhatsApp(placement: string, url: string, useAdsConversion = false): void {
-    this.event('click_whatsapp_cta', { placement });
+  clickWhatsApp(
+    placement: string,
+    url: string,
+    useAdsConversion = false,
+    extra?: Record<string, string>,
+  ): void {
+    this.event('click_whatsapp_cta', { placement, ...extra });
     if (useAdsConversion && typeof window.gtag_report_conversion === 'function') {
       window.gtag_report_conversion(url);
       return;
