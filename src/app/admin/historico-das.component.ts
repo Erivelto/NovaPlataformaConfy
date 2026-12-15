@@ -46,7 +46,7 @@ class DasValorPipe implements PipeTransform {
   }
 }
 
-interface PessoaItem { codigo: number; documento: string; razao: string; fantasia: string; }
+interface PessoaItem { codigo: number; documento: string; razao: string; fantasia: string; prefeitura?: string; }
 interface DasItem {
   codigo: number; codigoPessoa: number; documento: string; razao: string;
   prefeitura: string; periodo: string; valorTributado: string; valorTributo: string;
@@ -210,17 +210,28 @@ interface Relatorio {
             </ng-template>
             <ng-template #cntNaoProc><nz-badge [nzCount]="dados.totalNaoProcessados" [nzStyle]="badgeStyle(dados.totalNaoProcessados,'purple')"></nz-badge></ng-template>
             <p class="sec-hint muted">PJ com cadastro DAS (não MEI), fora de «Sem cadastro» e sem registro no mês em nenhuma das demais listas.</p>
-            <div class="sec-export"><app-export-excel-button [data]="$any(dados.naoProcessados)" [columns]="exportColumnsPessoa" fileName="historico-das-nao-processados" /></div>
+            <div class="sec-export"><app-export-excel-button [data]="$any(dados.naoProcessados)" [columns]="exportColumnsNaoProcessados" fileName="historico-das-nao-processados" /></div>
             <nz-table [nzData]="dados.naoProcessados" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table">
-              <thead><tr><th nzWidth="80px">Código</th><th nzWidth="150px">CNPJ</th><th>Razão Social</th><th>Fantasia</th></tr></thead>
+              <thead><tr>
+                <th nzWidth="80px">Código</th>
+                <th nzWidth="150px">CNPJ</th>
+                <th>Razão Social</th>
+                <th nzWidth="160px">Prefeitura</th>
+                <th nzWidth="118px" nzAlign="center">Ação</th>
+              </tr></thead>
               <tbody>
                 <tr *ngFor="let r of dados.naoProcessados">
                   <td><a class="cod-link">{{ r.codigo }}</a></td>
                   <td class="mono">{{ r.documento | cnpj }}</td>
-                  <td>{{ r.razao }}</td>
-                  <td class="muted">{{ r.fantasia }}</td>
+                  <td class="razao-cell" nz-tooltip [nzTooltipTitle]="r.razao">{{ r.razao }}</td>
+                  <td class="muted">{{ r.prefeitura?.trim() || '—' }}</td>
+                  <td nzAlign="center">
+                    <button nz-button nzType="link" nzSize="small" (click)="abrirDasManualNaoProcessado(r)">
+                      <i nz-icon nzType="file-add"></i> DAS manual
+                    </button>
+                  </td>
                 </tr>
-                <tr *ngIf="!dados.naoProcessados.length"><td colspan="4" class="empty-row">Nenhum registro.</td></tr>
+                <tr *ngIf="!dados.naoProcessados.length"><td colspan="5" class="empty-row">Nenhum registro.</td></tr>
               </tbody>
             </nz-table>
           </nz-collapse-panel>
@@ -485,7 +496,7 @@ interface Relatorio {
 
       <nz-modal
         [(nzVisible)]="manualDasVisible"
-        [nzTitle]="manualDasCorrecao ? 'DAS manual — corrigir valores' : 'DAS manual — concluir para envio'"
+        [nzTitle]="tituloModalDasManual()"
         [nzWidth]="520"
         [nzOkLoading]="manualDasSalvando"
         nzOkText="Salvar e concluir"
@@ -497,7 +508,8 @@ interface Relatorio {
             <span class="muted"> · Cód. {{ manualDasItem.codigoPessoa }}</span>
             <span *ngIf="manualDasItem.periodo"> · Período {{ manualDasItem.periodo }}</span>
           </p>
-          <p class="manual-hint muted" *ngIf="!manualDasCorrecao">O DAS será gravado com status <strong>Concluido</strong> e aparecerá em «DAS Aguardando Envio».</p>
+          <p class="manual-hint muted" *ngIf="manualDasInsert">Será criado um novo registro em <strong>DAS</strong> e o PDF em <strong>Armazenamento</strong>, com status <strong>Concluido</strong> (aguardando envio).</p>
+          <p class="manual-hint muted" *ngIf="!manualDasInsert && !manualDasCorrecao">O DAS será gravado com status <strong>Concluido</strong> e aparecerá em «DAS Aguardando Envio».</p>
           <p class="manual-hint muted" *ngIf="manualDasCorrecao">Atualiza valores e/ou o PDF; o status permanece <strong>Concluido</strong> (aguardando envio).</p>
           <nz-form-item>
             <nz-form-label nzRequired>Valor tributado (R$)</nz-form-label>
@@ -512,7 +524,7 @@ interface Relatorio {
             </nz-form-control>
           </nz-form-item>
           <nz-form-item>
-            <nz-form-label [nzRequired]="!manualDasItem?.nomeArquivo">PDF do DAS</nz-form-label>
+            <nz-form-label [nzRequired]="manualDasInsert || !manualDasItem?.nomeArquivo">PDF do DAS</nz-form-label>
             <nz-form-control>
               <input type="file" accept=".pdf,application/pdf" (change)="onArquivoDasManual($event)" />
               <div class="upload-hint">{{ hintAnexoPdf }}</div>
@@ -652,6 +664,8 @@ export class HistoricoDasComponent implements OnInit {
   manualDasSalvando = false;
   manualDasItem: DasItem | null = null;
   manualDasCorrecao = false;
+  /** Novo DAS (grid Não Processados): POST DAS + Armazenamento. */
+  manualDasInsert = false;
   manualValorTributado = '';
   manualValorTributo = '';
   manualArquivoRaw: File | null = null;
@@ -663,6 +677,13 @@ export class HistoricoDasComponent implements OnInit {
     { key: 'documento', title: 'CNPJ' },
     { key: 'razao', title: 'Razão Social' },
     { key: 'fantasia', title: 'Fantasia' }
+  ];
+
+  readonly exportColumnsNaoProcessados: ExcelExportColumn<PessoaItem>[] = [
+    { key: 'codigo', title: 'Código' },
+    { key: 'documento', title: 'CNPJ' },
+    { key: 'razao', title: 'Razão Social' },
+    { key: 'prefeitura', title: 'Prefeitura' }
   ];
 
   readonly exportColumnsDas: ExcelExportColumn<DasItem>[] = [
@@ -874,7 +895,8 @@ export class HistoricoDasComponent implements OnInit {
         codigo: p.codigo,
         documento: p.documento,
         razao: p.razao,
-        fantasia: p.fantasia
+        fantasia: p.fantasia,
+        prefeitura: emissaoMap.get(p.codigo) ?? ''
       });
     }
 
@@ -1025,7 +1047,38 @@ export class HistoricoDasComponent implements OnInit {
     };
   }
 
+  tituloModalDasManual(): string {
+    if (this.manualDasInsert) return 'DAS manual — incluir (não processado)';
+    if (this.manualDasCorrecao) return 'DAS manual — corrigir valores';
+    return 'DAS manual — concluir para envio';
+  }
+
+  abrirDasManualNaoProcessado(p: PessoaItem): void {
+    this.manualDasInsert = true;
+    this.manualDasCorrecao = false;
+    this.manualDasItem = {
+      codigo: 0,
+      codigoPessoa: p.codigo,
+      documento: p.documento,
+      razao: p.razao,
+      prefeitura: p.prefeitura ?? '',
+      periodo: '',
+      valorTributado: '',
+      valorTributo: '',
+      mensagem: '',
+      status: '',
+      nomeArquivo: ''
+    };
+    this.manualValorTributado = '';
+    this.manualValorTributo = '';
+    this.manualArquivoRaw = null;
+    this.manualArquivoNome = '';
+    this.manualDasVisible = true;
+    this.cdr.markForCheck();
+  }
+
   abrirDasManual(item: DasItem, correcao = false): void {
+    this.manualDasInsert = false;
     this.manualDasItem = item;
     this.manualDasCorrecao = correcao;
     this.manualValorTributado = item.valorTributado && item.valorTributado !== '0' ? item.valorTributado : '';
@@ -1046,6 +1099,7 @@ export class HistoricoDasComponent implements OnInit {
     this.manualDasVisible = false;
     this.manualDasItem = null;
     this.manualDasCorrecao = false;
+    this.manualDasInsert = false;
     this.manualArquivoRaw = null;
     this.manualArquivoNome = '';
     this.cdr.markForCheck();
@@ -1072,7 +1126,11 @@ export class HistoricoDasComponent implements OnInit {
 
   salvarDasManual(): void {
     const item = this.manualDasItem;
-    if (!item?.codigo) {
+    if (!item?.codigoPessoa) {
+      this.message.error('Cliente inválido.');
+      return;
+    }
+    if (!this.manualDasInsert && !item.codigo) {
       this.message.error('Registro DAS inválido.');
       return;
     }
@@ -1086,38 +1144,46 @@ export class HistoricoDasComponent implements OnInit {
       this.message.warning('Informe o valor do tributo.');
       return;
     }
-    if (!this.manualArquivoRaw && !item.nomeArquivo) {
+    if ((this.manualDasInsert || !item.nomeArquivo) && !this.manualArquivoRaw) {
       this.message.warning('Anexe o PDF do DAS.');
       return;
     }
 
-    const aplicarPut = (nomeArquivo: string) => {
+    const persistirDas = (nomeArquivo: string) => {
       const agora = new Date();
       const periodo = item.periodo?.trim() || this.formatPeriodoMesAtual(agora);
+      const mensagem = this.manualDasInsert
+        ? 'DAS incluído manualmente (não processado)'
+        : (this.manualDasCorrecao ? 'DAS corrigido manualmente' : 'DAS incluído manualmente');
       const payload = {
-        codigo: item.codigo,
+        codigo: this.manualDasInsert ? 0 : item.codigo,
         codigoPessoa: item.codigoPessoa,
         periodo,
         valorTributado,
         valorTributo,
-        mensagem: this.manualDasCorrecao ? 'DAS corrigido manualmente' : 'DAS incluído manualmente',
+        mensagem,
         data: item.dataRef || agora.toISOString(),
         excluido: false,
         status: 'Concluido',
-        nomeArquivo
+        nomeArquivo,
+        statusContfy: ''
       };
-      this.http.put(`${this.api}/DAS`, payload, { headers: this.h })
-        .pipe(timeout(30000), catchError(() => of(null)))
+      const req = this.manualDasInsert
+        ? this.http.post(`${this.api}/DAS`, payload, { headers: this.h })
+        : this.http.put(`${this.api}/DAS`, payload, { headers: this.h });
+      req.pipe(timeout(30000), catchError(() => of(null)))
         .subscribe(res => {
           this.manualDasSalvando = false;
           if (res === null) {
-            this.message.error('Erro ao salvar DAS.');
+            this.message.error(this.manualDasInsert ? 'Erro ao incluir DAS.' : 'Erro ao salvar DAS.');
             this.cdr.markForCheck();
             return;
           }
-          this.message.success(this.manualDasCorrecao
-            ? 'DAS atualizado com sucesso.'
-            : 'DAS concluído. Confira em «DAS Aguardando Envio».');
+          this.message.success(this.manualDasInsert
+            ? 'DAS criado com sucesso. Confira em «DAS Aguardando Envio».'
+            : (this.manualDasCorrecao
+              ? 'DAS atualizado com sucesso.'
+              : 'DAS concluído. Confira em «DAS Aguardando Envio».'));
           this.fecharDasManual();
           this.carregar();
         });
@@ -1127,7 +1193,7 @@ export class HistoricoDasComponent implements OnInit {
     this.cdr.markForCheck();
 
     if (!this.manualArquivoRaw) {
-      aplicarPut(item.nomeArquivo);
+      persistirDas(item.nomeArquivo);
       return;
     }
 
@@ -1146,7 +1212,7 @@ export class HistoricoDasComponent implements OnInit {
           this.cdr.markForCheck();
           return;
         }
-        aplicarPut(arquivoGuid);
+        persistirDas(arquivoGuid);
       });
     };
     reader.onerror = () => {
