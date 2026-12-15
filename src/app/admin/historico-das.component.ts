@@ -1062,7 +1062,7 @@ export class HistoricoDasComponent implements OnInit {
       documento: p.documento,
       razao: p.razao,
       prefeitura: p.prefeitura ?? '',
-      periodo: '',
+      periodo: this.formatPeriodoMesAnterior(new Date()),
       valorTributado: '',
       valorTributo: '',
       mensagem: '',
@@ -1151,7 +1151,9 @@ export class HistoricoDasComponent implements OnInit {
 
     const persistirDas = (nomeArquivo: string) => {
       const agora = new Date();
-      const periodo = item.periodo?.trim() || this.formatPeriodoMesAtual(agora);
+      const periodo = this.manualDasInsert
+        ? this.formatPeriodoMesAnterior(agora)
+        : (item.periodo?.trim() || this.formatPeriodoMesAnterior(agora));
       const mensagem = this.manualDasInsert
         ? 'DAS incluído manualmente (não processado)'
         : (this.manualDasCorrecao ? 'DAS corrigido manualmente' : 'DAS incluído manualmente');
@@ -1229,9 +1231,11 @@ export class HistoricoDasComponent implements OnInit {
     return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  private formatPeriodoMesAtual(data: Date): string {
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    return `${mes}/${data.getFullYear()}`;
+  /** Período de apuração do DAS: sempre mês anterior à data de referência. */
+  private formatPeriodoMesAnterior(ref: Date): string {
+    const d = new Date(ref.getFullYear(), ref.getMonth() - 1, 1);
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    return `${mes}/${d.getFullYear()}`;
   }
 
   colspanTabelaFat(_comTributoAnterior?: boolean, permitirManual?: boolean): number {
