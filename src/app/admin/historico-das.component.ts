@@ -56,10 +56,10 @@ interface DasItem {
   erroConsultaRobo?: boolean; erroConsultaDetalhe?: string;
 }
 interface Relatorio {
-  totalSemCadastro: number; totalMEI: number; totalComErro: number;
+  totalSemCadastro: number; totalMEI: number; totalNaoProcessados: number; totalComErro: number;
   totalAguardando: number; totalEnviado: number; totalSemFat: number;
   totalFatDesativado: number; totalForaDoSimples: number;
-  semCadastro: PessoaItem[]; clientesMEI: PessoaItem[];
+  semCadastro: PessoaItem[]; clientesMEI: PessoaItem[]; naoProcessados: PessoaItem[];
   foraDoSimples: DasItem[]; comErro: DasItem[]; semFaturamento: DasItem[];
   semValorFaturamento: DasItem[]; aguardando: DasItem[]; enviados: DasItem[];
   fatDesativado: DasItem[];
@@ -167,7 +167,7 @@ interface Relatorio {
             </ng-template>
             <ng-template #cnt1><nz-badge [nzCount]="dados.totalSemCadastro" [nzStyle]="badgeStyle(dados.totalSemCadastro,'gold')"></nz-badge></ng-template>
             <div class="sec-export"><app-export-excel-button [data]="$any(dados.semCadastro)" [columns]="exportColumnsPessoa" fileName="historico-das-sem-cadastro" /></div>
-            <nz-table [nzData]="dados.semCadastro" nzSize="small" nzBordered [nzPageSize]="15" [nzShowPagination]="dados.semCadastro.length > 15" class="sec-table">
+            <nz-table [nzData]="dados.semCadastro" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table">
               <thead><tr><th nzWidth="80px">Código</th><th nzWidth="150px">CNPJ</th><th>Razão Social</th><th>Fantasia</th></tr></thead>
               <tbody>
                 <tr *ngFor="let r of dados.semCadastro">
@@ -189,7 +189,7 @@ interface Relatorio {
             </ng-template>
             <ng-template #cnt2><nz-badge [nzCount]="dados.totalMEI" [nzStyle]="badgeStyle(dados.totalMEI,'blue')"></nz-badge></ng-template>
             <div class="sec-export"><app-export-excel-button [data]="$any(dados.clientesMEI)" [columns]="exportColumnsPessoa" fileName="historico-das-mei" /></div>
-            <nz-table [nzData]="dados.clientesMEI" nzSize="small" nzBordered [nzPageSize]="15" [nzShowPagination]="dados.clientesMEI.length > 15" class="sec-table">
+            <nz-table [nzData]="dados.clientesMEI" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table">
               <thead><tr><th nzWidth="80px">Código</th><th nzWidth="150px">CNPJ</th><th>Razão Social</th><th>Fantasia</th></tr></thead>
               <tbody>
                 <tr *ngFor="let r of dados.clientesMEI">
@@ -199,6 +199,28 @@ interface Relatorio {
                   <td class="muted">{{ r.fantasia }}</td>
                 </tr>
                 <tr *ngIf="!dados.clientesMEI.length"><td colspan="4" class="empty-row">Nenhum registro.</td></tr>
+              </tbody>
+            </nz-table>
+          </nz-collapse-panel>
+
+          <!-- Não processados -->
+          <nz-collapse-panel [nzHeader]="hdrNaoProc" [nzActive]="false" [nzExtra]="cntNaoProc">
+            <ng-template #hdrNaoProc>
+              <span class="sec-hdr"><i nz-icon nzType="minus-circle" style="color:#722ed1;margin-right:6px"></i>Não Processados</span>
+            </ng-template>
+            <ng-template #cntNaoProc><nz-badge [nzCount]="dados.totalNaoProcessados" [nzStyle]="badgeStyle(dados.totalNaoProcessados,'purple')"></nz-badge></ng-template>
+            <p class="sec-hint muted">PJ com cadastro DAS (não MEI), fora de «Sem cadastro» e sem registro no mês em nenhuma das demais listas.</p>
+            <div class="sec-export"><app-export-excel-button [data]="$any(dados.naoProcessados)" [columns]="exportColumnsPessoa" fileName="historico-das-nao-processados" /></div>
+            <nz-table [nzData]="dados.naoProcessados" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table">
+              <thead><tr><th nzWidth="80px">Código</th><th nzWidth="150px">CNPJ</th><th>Razão Social</th><th>Fantasia</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let r of dados.naoProcessados">
+                  <td><a class="cod-link">{{ r.codigo }}</a></td>
+                  <td class="mono">{{ r.documento | cnpj }}</td>
+                  <td>{{ r.razao }}</td>
+                  <td class="muted">{{ r.fantasia }}</td>
+                </tr>
+                <tr *ngIf="!dados.naoProcessados.length"><td colspan="4" class="empty-row">Nenhum registro.</td></tr>
               </tbody>
             </nz-table>
           </nz-collapse-panel>
@@ -258,8 +280,7 @@ interface Relatorio {
       <!-- Template: tabela DAS simples (sem botão abrir) -->
       <ng-template #tabelaDAS let-rows="rows" let-fileName="fileName" let-erro="erro" let-permitirManual="permitirManual">
         <div class="sec-export"><app-export-excel-button [data]="$any(rows)" [columns]="exportColumnsDas" [fileName]="fileName" /></div>
-        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
-          [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
+        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table" nzTableLayout="fixed">
           <thead><tr>
             <th nzWidth="44px" nzAlign="center" nz-tooltip nzTooltipTitle="Prefeitura e mensagem"></th>
             <th nzWidth="70px">Código</th>
@@ -308,8 +329,7 @@ interface Relatorio {
       <!-- Template: tabela DAS com botão Baixar -->
       <ng-template #tabelaDASFat let-rows="rows" let-fileName="fileName" let-erro="erro" let-marcarErroRobo="marcarErroRobo" let-comTributoAnterior="comTributoAnterior" let-permitirManual="permitirManual">
         <div class="sec-export"><app-export-excel-button [data]="$any(rows)" [columns]="comTributoAnterior ? exportColumnsDasFatComAnterior : exportColumnsDasFat" [fileName]="fileName" /></div>
-        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
-          [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
+        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table" nzTableLayout="fixed">
           <thead><tr>
             <th nzWidth="44px" nzAlign="center"></th>
             <th nzWidth="70px">Código</th>
@@ -380,8 +400,7 @@ interface Relatorio {
           </button>
           <app-export-excel-button [data]="$any(rows)" [columns]="exportColumnsDasAguardando" fileName="historico-das-aguardando" />
         </div>
-        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzPageSize]="15"
-          [nzShowPagination]="rows.length > 15" class="sec-table" nzTableLayout="fixed">
+        <nz-table [nzData]="rows" nzSize="small" nzBordered [nzShowPagination]="false" class="sec-table" nzTableLayout="fixed">
           <thead><tr>
             <th nzWidth="42px" nzAlign="center">
               <label nz-checkbox
@@ -568,6 +587,7 @@ interface Relatorio {
     .sections :deep(.ant-collapse-content-box) { padding: 0 !important; }
 
     .sec-hdr { font-weight: 600; font-size: .93rem; }
+    .sec-hint { margin: 0 12px 8px; font-size: .8rem; }
     .sec-export { display: flex; justify-content: flex-end; padding: 8px 12px 0; }
     .sec-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px 0; flex-wrap: wrap; }
     .acoes-cell { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
@@ -836,9 +856,32 @@ export class HistoricoDasComponent implements OnInit {
       }
     }
 
+    const codigoPessoaEmAlgumGrid = new Set<number>();
+    for (const lista of [
+      foraDoSimples, comErro, semFaturamento, semValorFaturamento, aguardando, enviados, fatDesativado
+    ]) {
+      for (const d of lista) {
+        codigoPessoaEmAlgumGrid.add(d.codigoPessoa);
+      }
+    }
+
+    const naoProcessados: PessoaItem[] = [];
+    for (const p of pessoas) {
+      if (p.mei) continue;
+      if (!dasCodigoPessoa.has(p.codigo)) continue;
+      if (codigoPessoaEmAlgumGrid.has(p.codigo)) continue;
+      naoProcessados.push({
+        codigo: p.codigo,
+        documento: p.documento,
+        razao: p.razao,
+        fantasia: p.fantasia
+      });
+    }
+
     return {
       totalSemCadastro: semCadastro.length,
       totalMEI: clientesMEI.length,
+      totalNaoProcessados: naoProcessados.length,
       totalComErro: comErro.length,
       totalAguardando: aguardando.length,
       totalEnviado: enviados.length,
@@ -847,6 +890,7 @@ export class HistoricoDasComponent implements OnInit {
       totalForaDoSimples: foraDoSimples.length,
       semCadastro,
       clientesMEI,
+      naoProcessados,
       foraDoSimples,
       comErro,
       semFaturamento,
@@ -1231,7 +1275,7 @@ export class HistoricoDasComponent implements OnInit {
   badgeStyle(count: number, color: string): { [k: string]: string } {
     const map: { [k: string]: string } = {
       green: '#52c41a', red: '#ff4d4f', gold: '#d4b106',
-      orange: '#fa8c16', blue: '#1890ff', cyan: '#13c2c2', grey: '#8c8c8c'
+      orange: '#fa8c16', blue: '#1890ff', cyan: '#13c2c2', grey: '#8c8c8c', purple: '#722ed1'
     };
     return {
       backgroundColor: count > 0 ? (map[color] || '#aaa') : '#d9d9d9',
